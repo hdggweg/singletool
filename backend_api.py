@@ -38,7 +38,7 @@ from shortcuts import CHECKED, SHORTCUTS, SOURCE
 from system_monitor import SystemMonitor
 from timing import CITIES, Countdown, Stopwatch, city_time, duration_text
 
-APP_VERSION = 'v2.2.5'
+APP_VERSION = 'v1.0.0'
 
 TOOLS = [
     ('系统工具', '定时关机', '按时间或倒计时安排关机', 'shutdown_page'),

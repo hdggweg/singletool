@@ -15,7 +15,7 @@
   </a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4?style=flat-square" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Stack-Python%203.13%20%2B%20WebView2-1f4638?style=flat-square" alt="Python + WebView2" />
-  <img src="https://img.shields.io/badge/Tests-113%20passed-177a63?style=flat-square" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-111%20passed-177a63?style=flat-square" alt="Tests" />
   <a href="CHANGELOG.md">
     <img src="https://img.shields.io/badge/Changelog-View-5c7369?style=flat-square" alt="Changelog" />
   </a>
@@ -97,7 +97,7 @@ python app.py
 python -m unittest -q
 ```
 
-当前 **113 项**单元测试全部通过。
+当前 **111 项**单元测试全部通过。
 
 ### 自行打包
 
