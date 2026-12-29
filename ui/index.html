@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-appearance="light" data-glass="false">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>lzk的大作</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Frosted Glass Ambient Mesh Background -->
+  <div class="ambient-wallpaper" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- Responsive Navigation Drawer (< 860px) -->
+  <dialog class="Drawer" id="mobile-drawer" aria-label="工具导航抽屉">
+    <div class="Drawer-scroller">
+      <nav class="Drawer-sheet">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px 14px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="../assets/app-icon.png" alt="" class="brand-avatar">
+            <strong style="font-size:17px;">lzk的大作</strong>
+          </div>
+          <button type="button" class="btn btn-sm" id="drawer-close" aria-label="关闭导航" autofocus>关闭</button>
+        </div>
+        <div id="drawer-nav-list" class="scroller" style="flex:1;overflow-y:auto;"></div>
+        <div class="sidebar-footer" id="drawer-theme-box"></div>
+      </nav>
+    </div>
+  </dialog>
+
+  <div class="app-shell">
+    <!-- Persistent macOS-style Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <img src="../assets/app-icon.png" alt="" class="brand-avatar">
+        <h1 class="brand-title">lzk的大作</h1>
+      </div>
+
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        </svg>
+        <input type="text" id="tool-search" class="search-input" placeholder="搜索工具…" autocomplete="off">
+        <span id="tool-search-kbd" class="search-kbd">Ctrl K</span>
+        <button type="button" id="tool-search-clear" class="search-clear" aria-label="清空搜索">×</button>
+      </div>
+      <div id="tool-count-hint" class="tool-count-hint">11 个工具 · 支持拼音 / 首字母</div>
+
+      <nav id="sidebar-nav" class="nav-scroll scroller" aria-label="工具列表"></nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-picker-title">
+          <span>界面配色</span>
+          <strong id="active-theme-name" style="font-weight:600;color:var(--fg);">玻璃磨砂</strong>
+        </div>
+        <div id="theme-swatches"></div>
+        <div id="app-version" class="version-tag">v2.2.4</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <header class="topbar">
+        <button type="button" id="drawer-open" class="drawer-trigger" aria-label="打开工具菜单" aria-expanded="false" aria-controls="mobile-drawer">
+          ☰ 工具
+        </button>
+        <div id="breadcrumb" class="breadcrumb">lzk的大作 &nbsp;/&nbsp; 系统工具 &nbsp;/&nbsp; <strong>定时关机</strong></div>
+      </header>
+
+      <div id="content-scroll" class="content-scroll scroller">
+        <div class="page-inner">
+
+          <!-- 1. 定时关机 -->
+          <section id="shutdown_page" class="spa-view hero-view" tabindex="-1">
+            <div class="hero-stack">
+              <div class="page-header hero-header">
+                <h2 class="page-title">定时关机</h2>
+                <p class="page-desc">计划由 Windows 执行，关闭应用后仍然有效。</p>
+              </div>
+
+              <div class="glass-card shutdown-card">
+                <div class="segmented" id="shutdown-mode-seg">
+                  <button type="button" class="seg-btn active" data-val="at">指定时间</button>
+                  <button type="button" class="seg-btn" data-val="delay">倒计时</button>
+                </div>
+
+                <div id="shutdown-at-pane">
+                  <div class="drum-picker" id="shutdown-drum" tabindex="0" aria-label="指定关机时间滚轮">
+                    <div class="drum-band"></div>
+                    <div class="drum-col" data-col="0">
+                      <div class="drum-col-title">小时</div>
+                      <div class="drum-wheel-canvas" id="drum-col-0"></div>
+                    </div>
+                    <div class="drum-col" data-col="1">
+                      <div class="drum-col-title">分钟</div>
+                      <div class="drum-wheel-canvas" id="drum-col-1"></div>
+                    </div>
+                    <div class="drum-col" data-col="2">
+                      <div class="drum-col-title">秒</div>
+                      <div class="drum-wheel-canvas" id="drum-col-2"></div>
+                    </div>
+                  </div>
+                  <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">滚动、点击或上下拖动数字选择 · 24 小时制</div>
+                </div>
+
+                <div id="shutdown-delay-pane" style="display:none;">
+                  <div style="font-size:13px;color:var(--muted);margin-top:20px;">从现在开始</div>
+                  <div class="delay-inputs-row">
+                    <label class="field-group"><input type="text" id="sd-h" class="input big-num-input" value="0"><span class="field-label">小时</span></label>
+                    <label class="field-group"><input type="text" id="sd-m" class="input big-num-input" value="30"><span class="field-label">分钟</span></label>
+                    <label class="field-group"><input type="text" id="sd-s" class="input big-num-input" value="0"><span class="field-label">秒</span></label>
+                  </div>
+                </div>
+
+                <div id="shutdown-preview-hint" class="shutdown-preview-hint"></div>
+
+                <div class="toolbar hero-actions">
+                  <button type="button" id="sd-plan-btn" class="btn btn-primary btn-pill">创建关机计划</button>
+                  <button type="button" id="sd-cancel-btn" class="btn btn-pill">取消计划</button>
+                </div>
+
+                <div id="sd-status" class="status-line hero-status">尚未创建关机计划</div>
+              </div>
+
+              <p class="footnote hero-footnote">请先保存工作。Windows 延时关机会强制关闭应用。
+睡眠可能延迟执行；取消按钮也能取消其他程序创建的关机计划。</p>
+            </div>
+          </section>
+
+          <!-- 1.5 性能负载 -->
+          <section id="perf_page" class="spa-view inactive" tabindex="-1" inert aria-hidden="true">
+            <div class="perf-header-row">
+              <div class="page-header" style="margin-bottom:0;">
+                <h2 class="page-title">性能负载</h2>
+                <p class="page-desc">实时监测 CPU、内存、显卡、磁盘、网络速率与高占用进程。</p>
+              </div>
+              <div class="toolbar" style="margin-bottom:0;">
+                <span id="perf-uptime-pill" class="perf-badge">运行时间：—</span>
+                <span id="perf-battery-pill" class="perf-badge" style="display:none;"></span>
+                <select id="perf-interval" class="select" aria-label="刷新频率" style="height:33px;">
+                  <option value="1000" selected>1 秒刷新</option>
+                  <option value="2000">2 秒刷新</option>
+                  <option value="5000">5 秒刷新</option>
+                </select>
+                <button type="button" id="perf-pause-btn" class="btn btn-sm" style="height:33px;padding:0 12px;">暂停监控</button>
+                <button type="button" id="perf-copy-btn" class="btn btn-sm" style="height:33px;padding:0 12px;">复制配置</button>
+              </div>
+            </div>
+
+            <!-- 5 KPI Cards -->
+            <div class="perf-kpi-grid">
+              <div class="metric-card">
+                <div class="perf-kpi-head">
+                  <span class="metric-label" style="margin:0;">CPU 负载</span>
+                  <span id="perf-cpu-freq" class="perf-kpi-tag">—</span>
+                </div>
+                <div id="perf-cpu-val" class="metric-value">—%</div>
+                <div class="apple-progress perf-mini-bar"><div id="perf-cpu-bar" class="apple-progress-fill perf-fill-cpu"></div></div>
+                <div id="perf-cpu-sub" class="metric-unit">正在读取处理器信息…</div>
+              </div>
+
+              <div class="metric-card">
+                <div class="perf-kpi-head">
+                  <span class="metric-label" style="margin:0;">RAM 内存</span>
+                  <span id="perf-mem-spec" class="perf-kpi-tag">可用 —</span>
+                </div>
+                <div id="perf-mem-val" class="metric-value">—%</div>
+                <div class="apple-progress perf-mini-bar"><div id="perf-mem-bar" class="apple-progress-fill perf-fill-mem"></div></div>
+                <div id="perf-mem-sub" class="metric-unit">— / —</div>
+              </div>
+
+              <div class="metric-card">
+                <div class="perf-kpi-head">
+                  <span class="metric-label" style="margin:0;">温度监测</span>
+                  <span id="perf-temp-badge" class="perf-kpi-tag">检测中</span>
+                </div>
+                <div id="perf-temp-val" class="metric-value">—°C</div>
+                <div class="apple-progress perf-mini-bar"><div id="perf-temp-bar" class="apple-progress-fill perf-fill-temp"></div></div>
+                <div id="perf-temp-sub" class="metric-unit">正在读取温度传感器…</div>
+              </div>
+
+              <div class="metric-card">
+                <div class="perf-kpi-head">
+                  <span class="metric-label" style="margin:0;">显卡负载</span>
+                  <span id="perf-gpu-temp" class="perf-kpi-tag">—</span>
+                </div>
+                <div id="perf-gpu-val" class="metric-value">—</div>
+                <div class="apple-progress perf-mini-bar"><div id="perf-gpu-bar" class="apple-progress-fill perf-fill-gpu"></div></div>
+                <div id="perf-gpu-sub" class="metric-unit">正在检测显卡…</div>
+              </div>
+
+              <div class="metric-card">
+                <div class="perf-kpi-head">
+                  <span class="metric-label" style="margin:0;">实时吞吐</span>
+                  <span class="perf-kpi-tag">磁盘 · 网络</span>
+                </div>
+                <div class="perf-io-grid">
+                  <div>
+                    <div class="perf-io-label">磁盘读 / 写</div>
+                    <div id="perf-disk-io" class="perf-io-val">— / —</div>
+                  </div>
+                  <div>
+                    <div class="perf-io-label">网络下 / 上</div>
+                    <div id="perf-net-io" class="perf-io-val">— / —</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Real-time 60s Trend Chart -->
+            <div class="glass-card" style="padding:16px 18px;">
+              <div class="perf-chart-head">
+                <span style="font-size:12.5px;font-weight:600;">实时负载趋势（最近 60 次采样）</span>
+                <div class="perf-legend">
+                  <span><i class="legend-dot dot-cpu"></i>CPU</span>
+                  <span><i class="legend-dot dot-mem"></i>内存</span>
+                  <span id="perf-legend-gpu" style="display:none;"><i class="legend-dot dot-gpu"></i>GPU</span>
+                </div>
+              </div>
+              <canvas id="perf-canvas" class="perf-canvas"></canvas>
+            </div>
+
+            <!-- Two-Column Detail Area -->
+            <div class="perf-detail-grid">
+              <div class="perf-detail-col">
+                <div class="glass-card" style="margin-bottom:0;">
+                  <div class="perf-section-head">
+                    <span>温度监测明细</span>
+                    <span id="perf-temp-count" style="font-size:11.5px;color:var(--muted);">—</span>
+                  </div>
+                  <div id="perf-temp-list" class="perf-sensors-list"></div>
+                </div>
+
+                <div class="glass-card" style="margin-bottom:0;">
+                  <div class="perf-section-head">
+                    <span>RAM 内存详情</span>
+                    <span id="perf-ram-badge" style="font-size:11.5px;color:var(--muted);">读取规格中…</span>
+                  </div>
+                  <div id="perf-ram-detail" class="perf-ram-detail"></div>
+                </div>
+
+                <div class="glass-card" style="margin-bottom:0;">
+                  <div class="perf-section-head">
+                    <span>CPU 核心负载</span>
+                    <span id="perf-cores-count" style="font-size:11.5px;color:var(--muted);">—</span>
+                  </div>
+                  <div id="perf-cores-grid" class="perf-cores-grid"></div>
+                </div>
+              </div>
+
+              <div class="perf-detail-col">
+                <div class="glass-card perf-proc-card" style="margin-bottom:0;">
+                  <div class="perf-section-head" style="margin-bottom:10px;">
+                    <span>高占用进程 Top 8</span>
+                    <div class="segmented" id="perf-sort-seg">
+                      <button type="button" class="seg-btn active" data-val="memory" style="height:26px;padding:0 10px;font-size:12px;">按内存</button>
+                      <button type="button" class="seg-btn" data-val="cpu" style="height:26px;padding:0 10px;font-size:12px;">按 CPU</button>
+                    </div>
+                  </div>
+                  <table class="kv-table perf-proc-table">
+                    <thead>
+                      <tr>
+                        <th>进程名称</th>
+                        <th style="width:68px;text-align:right;">PID</th>
+                        <th style="width:74px;text-align:right;">CPU</th>
+                        <th style="width:94px;text-align:right;">内存</th>
+                      </tr>
+                    </thead>
+                    <tbody id="perf-proc-body"></tbody>
+                  </table>
+                </div>
+
+                <div class="glass-card" style="margin-bottom:0;">
+                  <div class="perf-section-head">
+                    <span>磁盘分区空间</span>
+                    <span id="perf-disks-count" style="font-size:11.5px;color:var(--muted);">—</span>
+                  </div>
+                  <div id="perf-disks-list" class="perf-disks-list"></div>
+                </div>
+
+                <div class="glass-card" style="margin-bottom:0;">
+                  <div class="perf-section-head">
+                    <span>本机硬件概览</span>
+                  </div>
+                  <div id="perf-hw-meta" class="perf-hw-meta selectable"></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="footnote">仅在当前页面停留时采样刷新，切换到其他工具后自动停止后台轮询，几乎不占资源。已兼容 Intel / AMD / NVIDIA 显卡与通用 Windows 温区；CPU 核心与硬盘温度取决于主板 ACPI 开放情况或硬件传感器权限。</p>
+          </section>
+
+          <!-- 2. 快捷键查询 -->
+          <section id="shortcuts_page" class="spa-view inactive" tabindex="-1" inert aria-hidden="true">
+            <div class="page-header">
+              <h2 class="page-title">快捷键查询</h2>
+              <p class="page-desc">按功能、按键、拼音或首字母查找 Windows 11 默认快捷键。</p>
+            </div>
+
+            <div class="toolbar">
+              <input type="text" id="sc-query" class="input" style="width:290px;max-width:100%;" placeholder="搜索功能或按键，如：截图 / jietu / jt / Win Shift S">
+              <select id="sc-category" class="select" aria-label="快捷键分类"></select>
+              <button type="button" id="sc-clear-btn" class="btn">清空</button>
+            </div>
+
+            <div id="sc-count" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
+            <div id="sc-list" class="shortcuts-list scroller"></div>
+
+            <p class="footnote">Win 指 Windows 徽标键。实际效果可能因系统版本、键盘、应用及自定义设置而不同。
+离线参考库，不读取本机改键配置；这里只查询和复制，不会执行快捷键。</p>
+            <div style="margin-top:6px;">
+              <button type="button" id="sc-source-link" class="link-btn" style="color:var(--accent-text);padding:0;font-size:11.5px;"></button>
+            </div>
+          </section>
+
+          <!-- 3. Hosts 管理 -->
+          <section id="hosts_page" class="spa-view inactive" tabindex="-1" inert aria-hidden="true">
+            <div class="page-header">
+              <h2 class="page-title">Hosts 管理</h2>
+              <p class="page-desc">编辑本机域名映射。每次写入前自动备份，随时可以恢复。</p>
+            </div>
+
+            <div class="hosts-meta-grid">
+              <div class="subtle-panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:0;">
+                <div style="min-width:0;">
+                  <div style="font-size:11.5px;color:var(--muted);">系统 Hosts 路径</div>
+                  <div id="hosts-path-text" class="selectable" style="font-family:var(--font-mono);font-size:12.5px;margin-top:2px;word-break:break-all;"></div>
+                </div>
+              </div>
+
+              <div class="subtle-panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:0;">
+                <div style="min-width:0;">
+                  <div style="font-size:12px;font-weight:600;">自动备份位置</div>
+                  <div id="hosts-backup-dir" class="selectable" style="font-size:11.5px;color:var(--muted);word-break:break-all;margin-top:2px;"></div>
+                </div>
+                <button type="button" id="hosts-change-dir-btn" class="btn btn-sm">更改位置</button>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <button type="button" id="hosts-save-btn" class="btn btn-primary">保存修改</button>
+              <button type="button" id="hosts-reload-btn" class="btn">重新加载</button>
+              <button type="button" id="hosts-clear-btn" class="btn">清空映射</button>
+              <button type="button" id="hosts-restore-btn" class="btn">恢复备份</button>
+            </div>
+
+            <div class="glass-card hosts-editor-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.04em;">HOSTS / 编辑器</span>
+                <span id="hosts-dirty-badge" style="font-size:11px;color:var(--accent-text);display:none;">● 未保存修改（Ctrl+S 保存）</span>
+              </div>
+              <textarea id="hosts-editor" class="textarea mono scroller hosts-textarea" rows="12" spellcheck="false"></textarea>
+            </div>
+
+            <div id="hosts-status" class="status-line"></div>
+            <p class="footnote">示例：127.0.0.1 example.com  ·  # 开头为注释
+写入时需要管理员授权。清空会移除全部自定义映射。</p>
+          </section>
+
+          <!-- 4. 网络测速 -->
+          <section id="speed_page" class="spa-view inactive" tabindex="-1" inert aria-hidden="true">
+            <div class="page-header">
+              <h2 class="page-title">网络测速</h2>
+              <p class="page-desc">测试下载、上传速度与 HTTP 请求延迟。</p>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <div class="metric-label">↓ 下载速度</div>
+                <div id="sp-download" class="metric-value">—</div>
+                <div class="metric-unit">Mbps</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">↑ 上传速度</div>
+                <div id="sp-upload" class="metric-value">—</div>
+                <div class="metric-unit">Mbps</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">◷ HTTP 延迟</div>
+                <div id="sp-latency" class="metric-value">—</div>
+                <div class="metric-unit">ms</div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">速度趋势 / Mbps &nbsp;·&nbsp; 下载（主题色） &nbsp; 上传（次要色）</div>
+              <canvas id="speed-canvas" class="speed-canvas"></canvas>
+            </div>
+
+            <div class="toolbar">
+              <select id="sp-profile" class="select" aria-label="测速档位"></select>
+              <button type="button" id="sp-start-btn" class="btn btn-primary">开始测速 →</button>
+              <button type="button" id="sp-stop-btn" class="btn" disabled>停止测试</button>
+            </div>
+
+            <div class="apple-progress"><div id="sp-progress" class="apple-progress-fill"></div></div>
+            <div id="sp-status" class="status-line">准备就绪，点击开始测速。</div>
+            <p class="footnote">节点：Cloudflare · 测试流量会发送到该服务。快速测试最多约 14 MB，标准测试约 66 MB。
+结果包含 HTTP 请求开销，受节点、代理和当前网络影响，仅供参考。停止时正在进行的请求可能需数秒结束。</p>
+          </section>
+
+          <!-- 5. 网络信息 -->
+          <section id="network_info_page" class="spa-view inactive" tabindex="-1" inert aria-hidden="true">
+            <div class="page-header">
+              <h2 class="page-title">网络信息</h2>
+              <p class="page-desc">查看公网出口、局域网地址与网卡配置。</p>
+            </div>
+
+            <div class="toolbar">
+              <button type="button" id="ni-refresh-btn" class="btn btn-primary">刷新信息</button>
+              <button type="button" id="ni-copy-all-btn" class="btn">复制全部</button>
+              <label class="check-label">
+                <input type="checkbox" id="ni-online-check" checked>
+                <span>查询公网 IP</span>
+              </label>
+            </div>
+
+            <div class="two-col-grid">
+              <div class="glass-card" style="margin-bottom:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span style="font-size:12px;color:var(--muted);">公网 IPv4</span>
+                  <button type="button" id="ni-copy-ip4" class="btn btn-sm" disabled>复制</button>
+                </div>
+                <div id="ni-ip4" class="selectable" style="font-size:17px;font-weight:600;margin-bottom:14px;word-break:break-all;">等待查询</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <span style="font-size:11.5px;color:var(--muted);">IP 归属地</span>
+                  <button type="button" id="ni-copy-geo4" class="btn btn-sm" disabled>复制</button>
+                </div>
+                <div id="ni-geo4" class="selectable" style="font-size:12px;color:var(--muted);white-space:pre-line;">等待查询</div>
+              </div>
+
+              <div class="glass-card" style="margin-bottom:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span style="font-size:12px;color:var(--muted);">公网 IPv6</span>
+                  <button type="button" id="ni-copy-ip6" class="btn btn-sm" disabled>复制</button>
+                </div>
+                <div id="ni-ip6" class="selectable" style="font-size:17px;font-weight:600;margin-bottom:14px;word-break:break-all;">等待查询</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <span style="font-size:11.5px;color:var(--muted);">IP 归属地</span>
+                  <button type="button" id="ni-copy-geo6" class="btn btn-sm" disabled>复制</button>
+                </div>
+                <div id="ni-geo6" class="selectable" style="font-size:12px;color:var(--muted);white-space:pre-line;">等待查询</div>
+              </div>
+            </div>
+
+            <div id="ni-status" class="status-line"></div>
+            <div id="ni-adapters-box"></div>
+            <p class="footnote">IP 归属地为近似登记位置，不是设备精确定位；缺失或不同服务结果可能存在差异。
+查询会向归属地服务发送公网 IP；关闭公网查询可仅查看本地信息。</p>
+          </section>
+
+          <!-- 6. 网络诊断 -->
+          <section id="diagnostic_page" class="spa-view inactive" tabindex="-1" inert aria-hidden="true">
+            <div class="page-header">
+              <h2 class="page-title">网络诊断</h2>
+              <p class="page-desc">测试指定域名或 IP 的 Ping、DNS 解析与 TCP 端口连通性。</p>
+            </div>
+
+            <div class="toolbar">
+              <select id="dg-kind" class="select" aria-label="诊断类型">
+                <option value="Ping">Ping</option>
+                <option value="DNS 解析">DNS 解析</option>
+                <option value="端口检测">端口检测</option>
+              </select>
+              <label class="field-group">
+                <span class="field-label">目标</span>
+                <input type="text" id="dg-host" class="input" style="width:210px;" value="www.baidu.com">
+              </label>
+              <label class="field-group">
+                <span class="field-label">端口</span>
+                <input type="text" id="dg-port" class="input center" style="width:76px;" value="443" disabled>
+              </label>
+            </div>
+
+            <div class="toolbar">
+              <button type="button" id="dg-run-btn" class="btn btn-primary">开始诊断</button>
+              <button type="button" id="dg-copy-btn" class="btn">复制结果</button>
+            </div>
+
+            <div id="dg-output" class="result-console result-console-grow selectable scroller"></div>
+            <div id="dg-status" class="status-line" style="color:var(--muted);">仅在点击后发起测试；端口仅用于 TCP 检测。任务最长约 20 秒，DNS 超时由 Windows 控制。</div>
+          </section>
+
+          <!-- 7. 图片工具箱 -->
+          <section id="image_tools_page" class="spa-view inactive" tabindex="-1" inert aria-hidden="true">
+            <div class="page-header">
+              <h2 class="page-title">图片工具箱</h2>
+              <p class="page-desc">批量转换、压缩、缩放图片或生成 Windows 图标。</p>
+            </div>
+
+            <div class="toolbar">
+              <button type="button" id="img-pick-btn" class="btn">选择图片</button>
+              <button type="button" id="img-clear-btn" class="btn">清空已选</button>
+              <button type="button" id="img-dir-btn" class="btn">输出文件夹</button>
+              <button type="button" id="img-open-dir-btn" class="btn">打开输出目录</button>
+              <button type="button" id="img-run-btn" class="btn btn-primary">开始处理</button>
+            </div>
+
+            <div class="subtle-panel">
+              <div id="img-selection-text" style="font-size:13px;font-weight:500;">尚未选择图片</div>
+              <div id="img-output-dir-text" class="selectable" style="font-size:11.5px;color:var(--muted);margin-top:3px;word-break:break-all;"></div>
+            </div>
+
+            <div class="toolbar">
+              <select id="img-format" class="select" aria-label="输出格式">
+                <option value="JPEG">JPEG</option>
+                <option value="PNG">PNG</option>
+                <option value="WEBP">WEBP</option>
+                <option value="ICO">ICO</option>
+              </select>
+              <label class="field-group"><span class="field-label">最大宽</span><input type="text" id="img-w" class="input center" style="width:76px;" value="0"></label>
+              <label class="field-group"><span class="field-label">最大高</span><input type="text" id="img-h" class="input center" style="width:76px;" value="0"></label>
+              <label class="field-group"><span class="field-label">质量</span><input type="text" id="img-q" class="input center" style="width:68px;" value="85"></label>
+            </div>
+
+            <p class="footnote" style="margin:0 0 12px;">宽高 0 表示不限；保持比例，不放大。质量 1–95，仅 JPEG / WebP 生效。
+PNG 保留 16 位灰度精度；ICO 透明补边，遵循宽高限制，最大 256 像素。
+暂不处理动画及高位深彩色图。输出加后缀，保留原图。</p>
+
+            <div id="img-output" class="result-console result-console-grow selectable scroller"></div>
+            <div id="img-status" class="status-line" style="color:var(--muted);">等待选择图片。</div>
+          </section>
+
+          <!-- 8. 二维码工具 -->
+          <section id="qr_page" class="spa-view inactive" tabindex="-1" inert aria-hidden="true">
+            <div class="page-header">
+              <h2 class="page-title">二维码工具</h2>
+              <p class="page-desc">生成二维码或识别本地图片，离线处理。</p>
+            </div>
+
+            <div class="qr-split-grid">
+              <div class="qr-left-col">
+                <textarea id="qr-input" class="textarea scroller qr-textarea" rows="4" placeholder="在此输入要生成二维码的文字或链接（支持 Ctrl+Enter 快速生成）…"></textarea>
+
+                <div class="toolbar" style="margin-top:12px;">
+                  <button type="button" id="qr-gen-btn" class="btn btn-primary">生成二维码</button>
+                  <button type="button" id="qr-save-btn" class="btn">保存 PNG</button>
+                  <button type="button" id="qr-read-btn" class="btn">识别本地图片</button>
+                  <button type="button" id="qr-copy-btn" class="btn">复制识别内容</button>
+                  <button type="button" id="qr-clear-btn" class="btn">清空</button>
+                </div>
+
+                <div id="qr-output" class="result-console result-console-grow selectable scroller" style="min-height:110px;"></div>
+                <div id="qr-status" class="status-line" style="color:var(--muted);">上方输入待编码的文字或链接。识别内容仅显示，不会自动打开链接。</div>
+              </div>
+
+              <div id="qr-preview" class="qr-preview-box">二维码预览</div>
+            </div>
+          </section>
+
+          <!-- 9. 时间工具 -->
+          <section id="time_page" class="spa-view inactive" tabindex="-1" inert aria-hidden="true">
+            <div class="toolbar" style="justify-content:space-between;margin-bottom:16px;">
+              <div class="segmented" id="time-tab-seg">
+                <button type="button" class="seg-btn active" data-val="动态时钟">动态时钟</button>
+                <button type="button" class="seg-btn" data-val="世界时钟">世界时钟</button>
+                <button type="button" class="seg-btn" data-val="秒表">秒表</button>
+                <button type="button" class="seg-btn" data-val="倒计时">倒计时</button>
+                <button type="button" class="seg-btn" data-val="番茄钟">番茄钟</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="time-sync-msg" style="font-size:11.5px;color:var(--muted);">正在准备时间…</span>
+                <button type="button" id="time-sync-btn" class="btn btn-sm">立即校时</button>
+              </div>
+            </div>
+
+            <!-- 9.1 动态时钟 -->
+            <div class="time-subview hero-subview" data-tab="动态时钟">
+              <div class="hero-stack">
+                <div class="page-header hero-header">
+                  <h2 class="page-title">动态时钟</h2>
+                  <p class="page-desc">查看本地或世界各地的时间。</p>
+                </div>
+                <div class="glass-card clock-hero">
+                  <div class="clock-hero-info">
+                    <div class="toolbar clock-city-bar">
+                      <select id="analog-city" class="select" aria-label="选择时区城市"></select>
+                    </div>
+                    <div id="analog-digital" class="digital-hero">--:--:--.---</div>
+                    <div id="analog-date" class="clock-date-line"></div>
+                  </div>
+                  <div class="clock-hero-dial">
+                    <canvas id="analog-canvas" class="analog-canvas" width="540" height="540"></canvas>
+                  </div>
+                </div>
+                <p class="footnote hero-footnote">优先联网校时，失败自动使用电脑时间；仅校准软件内的时钟显示。</p>
+              </div>
+            </div>
+
+            <!-- 9.2 世界时钟 -->
+            <div class="time-subview" data-tab="世界时钟" style="display:none;">
+              <div class="page-header">
+                <h2 class="page-title">世界时钟</h2>
+                <p class="page-desc">查看各时区时间与日期，自动处理夏令时。</p>
+              </div>
+              <div class="toolbar">
+                <select id="world-city-picker" class="select" aria-label="添加城市选择"></select>
+                <button type="button" id="world-add-btn" class="btn btn-primary">添加城市 ＋</button>
+              </div>
+              <div id="world-cards-grid" class="two-col-grid"></div>
+              <p class="footnote">优先使用网络时间，失败使用电脑时间。可添加最多 8 个城市，本次会话内保留。</p>
+            </div>
+
+            <!-- 9.3 秒表 -->
+            <div class="time-subview grow-subview" data-tab="秒表" style="display:none;">
+              <div class="page-header">
+                <h2 class="page-title">秒表</h2>
+                <p class="page-desc">毫秒级单调时钟计时，支持记录与复制分段。</p>
+              </div>
+              <div class="glass-card hero-display-card">
+                <div style="font-size:11.5px;color:var(--muted);letter-spacing:0.06em;margin-bottom:6px;">秒表 / STOPWATCH</div>
+                <div id="sw-display" class="digital-hero">00:00:00.000</div>
+              </div>
+              <div class="toolbar">
+                <button type="button" id="sw-toggle-btn" class="btn btn-primary">开始计时 →</button>
+                <button type="button" id="sw-lap-btn" class="btn" disabled>记录分段</button>
+                <button type="button" id="sw-copy-btn" class="btn" disabled>复制分段</button>
+                <button type="button" id="sw-reset-btn" class="btn">重置</button>
+              </div>
+              <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">分段记录 / 单段用时 / 累计用时</div>
+              <div id="sw-laps" class="glass-card scroller sw-laps-box">
+                <div style="color:var(--muted);font-size:13px;">点击“记录分段”开始记录。</div>
+              </div>
+              <p class="footnote">关闭应用后停止计时，记录仅在本次会话中保留。</p>
+            </div>
+
+            <!-- 9.4 倒计时 -->
+            <div class="time-subview hero-subview" data-tab="倒计时" style="display:none;">
+              <div class="hero-stack">
+                <div class="page-header hero-header">
+                  <h2 class="page-title">倒计时</h2>
+                  <p class="page-desc">支持暂停、继续，到时弹窗并播放系统提示音。</p>
+                </div>
+                <div class="glass-card hero-display-card" style="text-align:center;">
+                  <div style="font-size:11.5px;color:var(--muted);letter-spacing:0.06em;margin-bottom:8px;">倒计时 / COUNTDOWN</div>
+                  <div id="cd-display" class="digital-hero">00:05:00.000</div>
+                  <div class="toolbar hero-actions" style="margin-top:20px;">
+                    <label class="field-group"><input type="text" id="cd-h" class="input center" style="width:76px;font-size:16px;" value="0"><span class="field-label">小时</span></label>
+                    <label class="field-group"><input type="text" id="cd-m" class="input center" style="width:76px;font-size:16px;" value="5"><span class="field-label">分钟</span></label>
+                    <label class="field-group"><input type="text" id="cd-s" class="input center" style="width:76px;font-size:16px;" value="0"><span class="field-label">秒</span></label>
+                  </div>
+                  <div class="toolbar hero-actions">
+                    <button type="button" id="cd-toggle-btn" class="btn btn-primary btn-pill">开始倒计时 →</button>
+                    <button type="button" id="cd-reset-btn" class="btn btn-pill">重置</button>
+                  </div>
+                  <div id="cd-status" class="status-line hero-status">设置时长后点击开始。</div>
+                </div>
+                <p class="footnote hero-footnote">切换页面或最小化后仍会计时。关闭应用后无法提醒。
+电脑睡眠时无法弹窗，唤醒后会检查是否到时。提示音取决于系统声音设置。</p>
+              </div>
+            </div>
+
+            <!-- 9.5 番茄钟 -->
+            <div class="time-subview hero-subview" data-tab="番茄钟" style="display:none;">
+              <div class="hero-stack">
+                <div class="page-header hero-header">
+                  <h2 class="page-title">番茄钟</h2>
+                  <p class="page-desc">设置专注、短休息和长休息时长。</p>
+                </div>
+                <div class="glass-card hero-display-card" style="text-align:center;">
+                  <div id="pomo-stage" style="font-size:15px;font-weight:600;color:#c94b3b;margin-bottom:4px;">专注</div>
+                  <div id="pomo-display" class="digital-hero">00:25:00.000</div>
+                  <div id="pomo-stats" style="font-size:12.5px;color:var(--muted);margin:10px 0 16px;">本次已完成 0 个番茄 · 累计专注 0 分钟</div>
+                  <div class="apple-progress" style="max-width:560px;margin:0 auto 20px;"><div id="pomo-progress" class="apple-progress-fill" style="background:#c94b3b;"></div></div>
+                  <div class="toolbar hero-actions">
+                    <label class="field-group"><span class="field-label">专注/分</span><input type="text" id="pomo-f" class="input center" style="width:62px;" value="25"></label>
+                    <label class="field-group"><span class="field-label">短休/分</span><input type="text" id="pomo-s" class="input center" style="width:62px;" value="5"></label>
+                    <label class="field-group"><span class="field-label">长休/分</span><input type="text" id="pomo-l" class="input center" style="width:62px;" value="15"></label>
+                    <label class="field-group"><span class="field-label">每几轮长休</span><input type="text" id="pomo-r" class="input center" style="width:62px;" value="4"></label>
+                  </div>
+                  <div class="toolbar hero-actions">
+                    <button type="button" id="pomo-toggle-btn" class="btn btn-primary btn-pill">开始专注</button>
+                    <button type="button" id="pomo-skip-btn" class="btn btn-pill">跳过当前阶段</button>
+                    <button type="button" id="pomo-reset-btn" class="btn btn-pill">重置</button>
+                    <label class="check-label"><input type="checkbox" id="pomo-auto-check"><span>自动开始下一阶段</span></label>
+                  </div>
+                  <div id="pomo-status" class="status-line hero-status">设置时长后点击开始。默认完成 4 次专注后进入长休息。</div>
+                </div>
+                <p class="footnote hero-footnote">切换页面或最小化后继续计时，到时提示音及提醒窗。关闭软件后不保留计时与统计。
+睡眠时无法提醒，唤醒后只结算当前阶段，不追补多个番茄。</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 10. 随机抽奖 -->
+          <section id="lottery_page" class="spa-view inactive" tabindex="-1" inert aria-hidden="true">
+            <div class="page-header">
+              <h2 class="page-title">随机抽奖</h2>
+              <p class="page-desc">支持名单抽奖、数字抽奖或自定义比例轮盘抽奖。</p>
+            </div>
+
+            <div class="toolbar" style="justify-content:space-between;">
+              <div class="segmented" id="lot-mode-seg">
+                <button type="button" class="seg-btn active" data-val="名单抽奖">名单抽奖</button>
+                <button type="button" class="seg-btn" data-val="数字抽奖">数字抽奖</button>
+                <button type="button" class="seg-btn" data-val="轮盘抽奖">轮盘抽奖</button>
+              </div>
+              <button type="button" id="lot-open-fs-btn" class="btn">全屏舞台 · F11</button>
+            </div>
+
+            <!-- 名单源 -->
+            <div id="lot-names-pane">
+              <div class="toolbar" style="margin-bottom:8px;">
+                <button type="button" id="lot-import-btn" class="btn btn-sm">导入名单</button>
+                <button type="button" id="lot-clear-names-btn" class="btn btn-sm">清空名单</button>
+                <span style="font-size:12px;color:var(--muted);">每行一位，自动忽略空行及重复项；同名人员请加编号区分。</span>
+              </div>
+              <textarea id="lot-names-input" class="textarea scroller" rows="5" placeholder="在此粘贴或输入抽奖名单（每行一位）…"></textarea>
+            </div>
+
+            <!-- 数字源 -->
+            <div id="lot-numbers-pane" style="display:none;">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">包含起止号码。例如：从 1–500 号中抽 10 个。</div>
+              <div class="toolbar">
+                <label class="field-group"><span class="field-label">起始号</span><input type="text" id="lot-start" class="input center" style="width:110px;" value="1"></label>
+                <label class="field-group"><span class="field-label">结束号</span><input type="text" id="lot-end" class="input center" style="width:110px;" value="100"></label>
+                <label class="check-label"><input type="checkbox" id="lot-pad-zero"><span>补零对齐</span></label>
+              </div>
+            </div>
+
+            <!-- 轮盘源 -->
+            <div id="lot-wheel-pane" style="display:none;">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">设置选项名称与比例数值（按总和自动计算占比，例如 10、20、70）。</div>
+              <div class="toolbar" style="margin-bottom:8px;">
+                <button type="button" id="wheel-add-btn" class="btn btn-sm">＋ 添加选项</button>
+                <button type="button" id="wheel-batch-btn" class="btn btn-sm">批量导入</button>
+                <button type="button" id="wheel-clear-btn" class="btn btn-sm">清空选项</button>
+                <button type="button" id="wheel-default-btn" class="btn btn-sm">恢复示例</button>
+                <label class="check-label"><input type="checkbox" id="wheel-equal-check"><span>均等分配</span></label>
+                <label class="check-label"><input type="checkbox" id="wheel-exclude-check"><span>抽中后排除</span></label>
+              </div>
+              <div id="wheel-rows-box" class="wheel-rows-box scroller"></div>
+            </div>
+
+            <div id="lot-counts" style="font-size:12px;color:var(--muted);margin:8px 0 12px;">名单 0 人 · 可抽取 0 人</div>
+
+            <div id="lot-count-options-row" class="toolbar">
+              <label class="field-group"><span class="field-label">抽取数量</span><input type="text" id="lot-count" class="input center" style="width:74px;" value="5"></label>
+              <label class="check-label"><input type="checkbox" id="lot-exclude" checked><span>排除之前已中奖项</span></label>
+            </div>
+
+            <div class="toolbar">
+              <label class="field-group"><span class="field-label">活动名称</span><input type="text" id="lot-event" class="input" style="width:155px;" value="幸运抽奖"></label>
+              <label class="field-group"><span class="field-label">奖项</span><input type="text" id="lot-prize" class="input" style="width:125px;" value="三等奖"></label>
+              <button type="button" id="lot-manage-presets-btn" class="btn">管理奖项</button>
+              <select id="lot-auto" class="select" aria-label="自动开奖时长">
+                <option value="0">手动停止</option>
+                <option value="3">3 秒后开奖</option>
+                <option value="5">5 秒后开奖</option>
+                <option value="10">10 秒后开奖</option>
+              </select>
+              <label class="check-label"><input type="checkbox" id="lot-sound"><span>开奖提示音</span></label>
+            </div>
+
+            <!-- Interactive Clickable Prize Progress Pills -->
+            <div id="lot-presets-bar" class="prize-pills-bar"></div>
+
+            <!-- Inline Interactive Stage -->
+            <div id="lot-inline-stage" class="lottery-stage-box" title="点击开始或停止抽奖">
+              <div id="inline-stage-event" class="stage-event-title">幸运抽奖</div>
+              <div id="inline-stage-prize" class="stage-prize-title">三等奖</div>
+              <div id="inline-stage-cards" class="stage-cards-grid"></div>
+              <canvas id="inline-wheel-canvas" class="stage-wheel-canvas" width="560" height="560" style="width:280px;height:280px;display:none;"></canvas>
+              <div id="inline-stage-detail" class="stage-detail-line">点击开始或按空格键抽奖</div>
+            </div>
+
+            <div class="toolbar">
+              <button type="button" id="lot-run-btn" class="btn btn-primary">开始抽奖</button>
+              <button type="button" id="lot-next-prize-btn" class="btn">下一奖项 →</button>
+              <button type="button" id="lot-copy-btn" class="btn" disabled>复制中奖结果</button>
+              <button type="button" id="lot-export-btn" class="btn" disabled>导出记录</button>
+              <button type="button" id="lot-reset-btn" class="btn">重置抽奖</button>
+            </div>
+
+            <div id="lot-status" class="status-line">准备就绪。</div>
+
+            <div class="toolbar" style="justify-content:space-between;margin-top:8px;margin-bottom:8px;">
+              <strong style="font-size:13.5px;">中奖结果</strong>
+              <div class="segmented" id="lot-history-seg">
+                <button type="button" class="seg-btn active" data-val="round">本轮结果</button>
+                <button type="button" class="seg-btn" data-val="all">全部记录</button>
+              </div>
+            </div>
+            <div id="lot-output" class="result-console selectable scroller"></div>
+            <p class="footnote">空格开始 / 停止，←/→ 全屏翻页，F11 全屏，Esc 返回设置（普通窗口中可取消本轮）。
+每轮不重复，各模式记录分开保留。名单及记录仅在本次会话保留，不上传。</p>
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Fullscreen Presentation Stage -->
+  <div id="fullscreen-stage" class="fullscreen-overlay" aria-label="全屏抽奖舞台">
+    <div id="fs-click-area" class="fs-stage-body">
+      <div>
+        <div id="fs-event" class="fs-event">幸运抽奖</div>
+        <div id="fs-prize" class="fs-prize">三等奖</div>
+      </div>
+      <div id="fs-cards" class="fs-cards-area"></div>
+      <div id="fs-wheel-wrap" style="flex:1;min-height:0;display:none;align-items:center;justify-content:center;">
+        <canvas id="fs-wheel-canvas" class="stage-wheel-canvas"></canvas>
+      </div>
+      <div id="fs-detail" class="fs-detail">点击舞台或按空格键开始抽奖</div>
+    </div>
+    <div class="fs-dock">
+      <button type="button" id="fs-run-btn" class="btn btn-primary">开始抽奖</button>
+      <button type="button" id="fs-next-prize-btn" class="btn">下一奖项 →</button>
+      <button type="button" id="fs-copy-btn" class="btn" disabled>复制结果</button>
+      <button type="button" id="fs-prev-page" class="btn btn-sm" disabled>上一页</button>
+      <button type="button" id="fs-next-page" class="btn btn-sm" disabled>下一页</button>
+      <button type="button" id="fs-close-btn" class="btn">返回设置 · Esc</button>
+    </div>
+    <div class="fs-hint">空格 开始 / 停止 &nbsp;·&nbsp; ← / → 翻页 &nbsp;·&nbsp; F11 切换窗口全屏 &nbsp;·&nbsp; Esc 返回设置</div>
+  </div>
+
+  <!-- Generic Confirmation / Notice Native <dialog> -->
+  <dialog id="confirm-dialog" class="apple-dialog" aria-labelledby="confirm-dialog-title">
+    <div class="dialog-body">
+      <h1 id="confirm-dialog-title">确认操作</h1>
+      <p id="confirm-dialog-msg"></p>
+    </div>
+    <form method="dialog" class="dialog-footer">
+      <button type="submit" value="cancel" id="confirm-cancel-btn" class="btn" autofocus>取消</button>
+      <button type="submit" value="ok" id="confirm-ok-btn" class="btn btn-primary">确定</button>
+    </form>
+  </dialog>
+
+  <!-- Manage Lottery Presets Modal <dialog> -->
+  <dialog id="presets-dialog" class="apple-dialog" closedby="any" aria-labelledby="presets-dialog-title">
+    <div class="dialog-body">
+      <h1 id="presets-dialog-title">管理奖项流程</h1>
+      <p>配置奖项名称、计划人数与抽奖顺序，主界面可直接点选并自动记录已抽进度。</p>
+      <div id="presets-edit-list" class="preset-edit-list scroller"></div>
+    </div>
+    <div class="dialog-footer" style="justify-content:space-between;">
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="preset-add-row-btn" class="btn btn-sm">＋ 添加奖项</button>
+        <button type="button" id="preset-reset-prog-btn" class="btn btn-sm">重置进度</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="preset-cancel-btn" class="btn">取消</button>
+        <button type="button" id="preset-save-btn" class="btn btn-primary">保存</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Wheel Batch Import Modal <dialog> -->
+  <dialog id="wheel-batch-dialog" class="apple-dialog" closedby="any" aria-labelledby="wheel-batch-title">
+    <div class="dialog-body">
+      <h1 id="wheel-batch-title">批量导入轮盘选项</h1>
+      <p style="margin-bottom:10px;">每行一项，支持“名称 比例”（无比例则默认 10）：</p>
+      <textarea id="wheel-batch-text" class="textarea scroller" rows="7">一等奖 10
+二等奖 20
+三等奖 30
+参与奖 40</textarea>
+    </div>
+    <div class="dialog-footer" style="justify-content:space-between;">
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="wheel-batch-replace" class="btn btn-primary">替换现有选项</button>
+        <button type="button" id="wheel-batch-append" class="btn">追加到末尾</button>
+      </div>
+      <button type="button" id="wheel-batch-cancel" class="btn">取消</button>
+    </div>
+  </dialog>
+
+  <div id="apple-toast" class="apple-toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
