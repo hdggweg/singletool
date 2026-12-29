@@ -55,7 +55,7 @@ def run(args):
 def schedule(seconds):
     if not 1 <= seconds <= 315360000:
         raise ValueError('关机等待时间必须在 1 秒到 10 年之间')
-    run(['shutdown.exe', '/s', '/t', str(seconds), '/c', 'lzk的大作：计划关机'])
+    run(['shutdown.exe', '/s', '/t', str(seconds), '/c', 'singletool：计划关机'])
 
 def cancel():
     run(['shutdown.exe', '/a'])

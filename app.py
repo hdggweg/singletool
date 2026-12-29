@@ -1,4 +1,4 @@
-"""lzk的大作 v2.0 — Apple-inspired & Frosted Glass Windows Desktop Workbench."""
+"""singletool v2.0 — Apple-inspired & Frosted Glass Windows Desktop Workbench."""
 import ctypes
 import json
 import sys
@@ -26,7 +26,7 @@ def _resolve_hwnd(window):
     except Exception:
         pass
     try:
-        return int(ctypes.windll.user32.FindWindowW(None, 'lzk的大作') or 0)
+        return int(ctypes.windll.user32.FindWindowW(None, 'singletool') or 0)
     except Exception:
         return 0
 
@@ -120,7 +120,7 @@ class Workbench:
         cur = theme.current()
         index_file = resource_path('ui', 'index.html')
         self.window = webview.create_window(
-            title='lzk的大作',
+            title='singletool',
             url=index_file.as_uri(),
             js_api=self.api,
             width=1180,

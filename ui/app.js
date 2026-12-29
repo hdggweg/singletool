@@ -1,4 +1,4 @@
-/* Apple Cupertino & Frosted Glass UI Controller for lzk的大作 v2.0 */
+/* Apple Cupertino & Frosted Glass UI Controller for singletool v2.0 */
 (() => {
   'use strict';
 
@@ -468,7 +468,7 @@
     });
 
     $('content-scroll').scrollTop = 0;
-    $('breadcrumb').innerHTML = `lzk的大作 &nbsp;/&nbsp; ${tool.category} &nbsp;/&nbsp; <strong>${tool.name}</strong>`;
+    $('breadcrumb').innerHTML = `singletool &nbsp;/&nbsp; ${tool.category} &nbsp;/&nbsp; <strong>${tool.name}</strong>`;
     if (window.__closeMobileDrawer) window.__closeMobileDrawer();
 
     if (builder === 'time_page' && $('tool-search').value.trim() && state.suggestedTimeTab) {

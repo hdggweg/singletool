@@ -38,7 +38,7 @@ from shortcuts import CHECKED, SHORTCUTS, SOURCE
 from system_monitor import SystemMonitor
 from timing import CITIES, Countdown, Stopwatch, city_time, duration_text
 
-APP_VERSION = 'v2.2.4'
+APP_VERSION = 'v2.2.5'
 
 TOOLS = [
     ('系统工具', '定时关机', '按时间或倒计时安排关机', 'shutdown_page'),
@@ -98,7 +98,7 @@ class WorkbenchApi:
 
         # Image toolbox state
         self.image_inputs = []
-        self.image_output_dir = Path.home() / 'Pictures' / 'lzk的大作'
+        self.image_output_dir = Path.home() / 'Pictures' / 'singletool'
         self.image_running = False
         self.image_result = None
 
@@ -156,7 +156,7 @@ class WorkbenchApi:
         ):
             reasons.append('退出后计时将停止，秒表和番茄钟记录会清除，倒计时也无法提醒。')
         if reasons:
-            return {'block': False, 'title': '确认退出 lzk的大作', 'message': '\n'.join(reasons)}
+            return {'block': False, 'title': '确认退出 singletool', 'message': '\n'.join(reasons)}
         return None
 
     def confirm_force_close(self):
@@ -645,7 +645,7 @@ class WorkbenchApi:
     def _build_netinfo_copy_all(self):
         snap = self.net_snapshot
         lines = [
-            'lzk的大作 · 网络信息',
+            'singletool · 网络信息',
             f'公网 IPv4：{snap.get("ipv4_val", "未查询")}',
             f'公网 IPv6：{snap.get("ipv6_val", "未查询")}',
         ]

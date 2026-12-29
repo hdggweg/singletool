@@ -1,4 +1,4 @@
-# lzk的大作项目交接说明
+# singletool 项目交接说明
 
 更新时间：2026-12-29。当前代码版本：**`v2.2.4`**（见 `backend_api.py`）。
 
@@ -9,7 +9,7 @@
 - 项目根目录：`C:\Gminiai\tools`
 - 主程序源码：`app.py`，入口为 `Workbench().mainloop()`（启动 PyWebView2 窗口加载 `ui/index.html`，绑定 `backend_api.WorkbenchApi`）。
 - 前端界面：`ui/index.html`、`ui/app.js`、`ui/styles.css`。
-- 当前交付程序：`dist/lzk的大作.exe`（2026-12-29 构建，约 36.6 MB）。
+- 当前交付程序：`dist/singletool.exe`（原名 `lzk的大作.exe`）。
 - 主 EXE 的 SHA256：`38D73A935F68180B13E61275A59262344AEE11EB9FB0E897DCC5BF5903837A06`。
 - 最新测试结果：`python -m unittest -q`：**113 项测试全部通过**。
 - 注：仓库根目录仍保留部分旧版 CustomTkinter 时代的 UI 脚本、`preview-*.png` 和旧 `.spec` 文件，当前主入口 `app.py` 不再引用它们；`README.md` 部分内容仍为旧版说明，以本说明和当前代码为准。
@@ -18,7 +18,7 @@
 
 ## 2 产品要求与约定
 
-1. 软件名字固定为 **lzk的大作**，窗口和 EXE 使用用户提供的史迪仔照片图标（`assets/app-icon.ico`）。不要恢复旧名字。
+1. 软件名字固定为 **singletool**，窗口和 EXE 使用用户提供的史迪仔照片图标（`assets/app-icon.ico`）。
 2. 界面支持 7 套统一风格主题，默认 **玻璃磨砂**，偏好保存在 `theme.json`：
    - `玻璃磨砂`、`暗夜磨砂`、`极简白`、`暖米白`、`青瓷绿`、`雾霭蓝`、`静谧黑`
 3. 标题直接使用功能名称，避免无意义宣传标语。
@@ -38,7 +38,7 @@
 | 网络工具 | 网络测速 | `speed_page` | 有流量上限的下载、上传及 HTTP 延迟测试（多档位），后台线程执行，支持取消与进度轮询。 |
 | 网络工具 | 网络信息 | `network_info_page` | 公网 IPv4/IPv6、归属地、本地网卡地址、网关、DNS、MAC、DHCP、链路速率等；支持复制。 |
 | 网络工具 | 网络诊断 | `diagnostic_page` | 对指定域名或 IP 执行 Ping、DNS 解析、TCP 端口连通性测试；后台执行，有超时和输入校验。 |
-| 图片工具 | 图片工具箱 | `image_tools_page` | 批量 JPEG/PNG/WebP/ICO 转换、压缩和保持比例缩小，保留源文件，重名自动编号，默认输出至 `Pictures\lzk的大作`。 |
+| 图片工具 | 图片工具箱 | `image_tools_page` | 批量 JPEG/PNG/WebP/ICO 转换、压缩和保持比例缩小，保留源文件，重名自动编号，默认输出至 `Pictures\singletool`。 |
 | 图片工具 | 二维码工具 | `qr_page` | 本地生成中文文字/链接二维码并保存 PNG；选择图片识别二维码内容。 |
 | 时间工具 | 时间工具 | `time_page` | 统一包含：动态指针时钟（支持切换城市）、世界时钟、秒表（分段）、倒计时（带提醒）、番茄钟；支持 SNTP 网络校时并回退电脑时间。 |
 | 日常工具 | 随机抽奖 | `lottery_page` | 支持 **名单抽奖**（文本/CSV 导入）、**数字摇号**（稀疏抽样，可选补零）、**轮盘转盘**（支持带权重批量解析）；支持奖项预设、滚动预览与减速揭晓、排除已中奖开关、提示音、全屏舞台、跨模式历史记录汇总与导出。 |
