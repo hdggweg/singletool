@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hdggweg/lzk-tools/releases/latest">
-    <img src="https://img.shields.io/github/v/release/hdggweg/lzk-tools?style=flat-square&label=Release&color=0062cc" alt="Latest Release" />
+  <a href="https://github.com/hdggweg/singletool/releases/latest">
+    <img src="https://img.shields.io/github/v/release/hdggweg/singletool?style=flat-square&label=Release&color=0062cc" alt="Latest Release" />
   </a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4?style=flat-square" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Stack-Python%203.13%20%2B%20WebView2-1f4638?style=flat-square" alt="Python + WebView2" />
@@ -70,7 +70,7 @@
 
 ### 方式一：直接下载使用（推荐）
 
-前往 [Releases](https://github.com/hdggweg/lzk-tools/releases/latest) 下载 **`singletool.exe`**，双击即可运行，**无需安装 Python**。
+前往 [Releases](https://github.com/hdggweg/singletool/releases/latest) 下载 **`singletool.exe`**，双击即可运行，**无需安装 Python**。
 
 > - **系统要求**：Windows 11（默认自带 WebView2）或已安装 Microsoft Edge WebView2 Runtime 的 Windows 10。
 > - **首次运行提示**：若从浏览器/聊天软件下载后弹出 SmartScreen 提示，可右键文件 → **属性** → 勾选 **“解除锁定”**，或点击 **“更多信息 → 仍要运行”**。
