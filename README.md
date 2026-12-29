@@ -75,7 +75,16 @@
 > - **系统要求**：Windows 11（默认自带 WebView2）或已安装 Microsoft Edge WebView2 Runtime 的 Windows 10。
 > - **首次运行提示**：若从浏览器/聊天软件下载后弹出 SmartScreen 提示，可右键文件 → **属性** → 勾选 **“解除锁定”**，或点击 **“更多信息 → 仍要运行”**。
 
-### 方式二：源码运行
+### 方式二：源码运行（需先下载源码）
+
+1. 下载源码：点击本页右上角 **`Code → Download ZIP`** 并解压，或在终端执行：
+
+```powershell
+git clone https://github.com/hdggweg/singletool.git
+cd singletool
+```
+
+2. 安装依赖并启动（需要本机已安装 Python 3.13+）：
 
 ```powershell
 python -m pip install -r requirements.txt
