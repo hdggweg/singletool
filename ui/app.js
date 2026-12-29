@@ -290,7 +290,7 @@
       muted: pal.muted || '#6e6e73',
       accent: pal.accent_text || '#177a63',
     };
-    $('active-theme-name').textContent = pal.name;
+    $('active-theme-name').textContent = window.i18n ? window.i18n.t(pal.name) : pal.name;
     document.querySelectorAll('.theme-swatch, .glass-pill-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.theme === pal.name);
     });
@@ -362,9 +362,10 @@
     const tools = state.boot.tools.filter((t) => !allowed || allowed.includes(t.builder));
     const toolsByBuilder = Object.fromEntries(state.boot.tools.map((t) => [t.builder, t]));
 
-    $('tool-count-hint').textContent = query
-      ? `找到 ${tools.length} 个工具 · Enter 打开`
-      : `${state.boot.tools.length} 个工具 · 支持拼音 / 首字母`;
+    const tr = (s) => (window.i18n ? window.i18n.t(s) : s);
+    $('tool-count-hint').textContent = window.i18n
+      ? window.i18n.countHint(state.boot.tools.length, query, tools.length)
+      : (query ? `找到 ${tools.length} 个工具 · Enter 打开` : `${state.boot.tools.length} 个工具 · 支持拼音 / 首字母`);
 
     [$('sidebar-nav'), $('drawer-nav-list')].forEach((navEl) => {
       if (!navEl) return;
@@ -373,11 +374,11 @@
       if (!query) {
         const recHeader = document.createElement('div');
         recHeader.className = 'nav-section-header';
-        recHeader.innerHTML = '<span>最近访问</span>';
+        recHeader.innerHTML = `<span>${escapeHtml(tr('最近访问'))}</span>`;
         const clr = document.createElement('button');
         clr.type = 'button';
         clr.className = 'link-btn';
-        clr.textContent = '清空';
+        clr.textContent = tr('清空');
         clr.disabled = state.recentTools.length === 0;
         clr.addEventListener('click', async () => {
           if (api()) {
@@ -394,7 +395,7 @@
         if (state.recentTools.length === 0) {
           const empty = document.createElement('div');
           empty.className = 'nav-empty';
-          empty.textContent = '打开工具后会显示在这里';
+          empty.textContent = tr('打开工具后会显示在这里');
           navEl.appendChild(empty);
         } else {
           state.recentTools.forEach((b) => {
@@ -409,7 +410,7 @@
         const noMatch = document.createElement('div');
         noMatch.className = 'nav-empty';
         noMatch.style.paddingTop = '16px';
-        noMatch.textContent = '没有匹配的工具，换个关键词或按 Esc 清空';
+        noMatch.textContent = tr('没有匹配的工具，换个关键词或按 Esc 清空');
         navEl.appendChild(noMatch);
         return;
       }
@@ -420,7 +421,7 @@
           lastCat = t.category;
           const h = document.createElement('div');
           h.className = 'nav-section-header';
-          h.textContent = t.category;
+          h.textContent = tr(t.category);
           navEl.appendChild(h);
         }
         navEl.appendChild(makeNavButton(t));
@@ -433,7 +434,8 @@
     btn.type = 'button';
     btn.className = 'nav-item' + (state.activeTool === tool.builder ? ' active' : '');
     btn.dataset.builder = tool.builder;
-    btn.innerHTML = `${ICONS[tool.builder] || ''}<span>${tool.name}</span>`;
+    const label = window.i18n ? window.i18n.t(tool.name) : tool.name;
+    btn.innerHTML = `${ICONS[tool.builder] || ''}<span>${escapeHtml(label)}</span>`;
     btn.addEventListener('click', () => openTool(tool.builder, true));
     return btn;
   }
@@ -468,7 +470,8 @@
     });
 
     $('content-scroll').scrollTop = 0;
-    $('breadcrumb').innerHTML = `singletool &nbsp;/&nbsp; ${tool.category} &nbsp;/&nbsp; <strong>${tool.name}</strong>`;
+    const tr = (s) => (window.i18n ? window.i18n.t(s) : s);
+    $('breadcrumb').innerHTML = `singletool &nbsp;/&nbsp; ${escapeHtml(tr(tool.category))} &nbsp;/&nbsp; <strong>${escapeHtml(tr(tool.name))}</strong>`;
     if (window.__closeMobileDrawer) window.__closeMobileDrawer();
 
     if (builder === 'time_page' && $('tool-search').value.trim() && state.suggestedTimeTab) {
@@ -3064,9 +3067,34 @@
     $('analog-city').innerHTML = ['本地时间', ...boot.cities].map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     $('world-city-picker').innerHTML = boot.cities.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
+    const applyLanguage = (code, persist = false) => {
+      if (!window.i18n) return;
+      const activeCode = window.i18n.setLanguage(code);
+      const sel = $('lang-select');
+      if (sel && sel.value !== activeCode) sel.value = activeCode;
+      if (state.themesMap[state.currentTheme]) {
+        $('active-theme-name').textContent = window.i18n.t(state.themesMap[state.currentTheme].name);
+      }
+      renderNavigation();
+      const activeTool = state.boot.tools.find((t) => t.builder === state.activeTool);
+      if (activeTool) {
+        $('breadcrumb').innerHTML = `singletool &nbsp;/&nbsp; ${escapeHtml(window.i18n.t(activeTool.category))} &nbsp;/&nbsp; <strong>${escapeHtml(window.i18n.t(activeTool.name))}</strong>`;
+      }
+      if (persist && api()) api().set_language(activeCode);
+    };
+
+    const langSelect = $('lang-select');
+    if (langSelect && window.i18n) {
+      langSelect.innerHTML = window.i18n.LANGUAGES
+        .map((l) => `<option value="${l.code}">${escapeHtml(l.name)}</option>`)
+        .join('');
+      langSelect.addEventListener('change', () => applyLanguage(langSelect.value, true));
+    }
+
     renderThemeSwatches();
     applyThemePalette(state.themesMap[state.currentTheme]);
     renderNavigation();
+    if (boot.language) applyLanguage(boot.language, false);
     selectLotteryPreset(0, true);
     updateShutdownPreview();
     startBackgroundLoops();

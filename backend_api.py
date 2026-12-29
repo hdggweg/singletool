@@ -69,6 +69,7 @@ class WorkbenchApi:
 
         # Persistence paths
         self.theme_path = core.DATA / 'theme.json'
+        self.lang_path = core.DATA / 'language.json'
         self.recent_path = core.DATA / 'recent-tools.json'
         self._sys_monitor = None
         self._sys_monitor_lock = threading.Lock()
@@ -189,6 +190,7 @@ class WorkbenchApi:
             'themes': themes_payload,
             'theme_order': list(theme.THEME_ORDER),
             'current_theme': theme.current_name(),
+            'language': self._load_language(),
             'recent_tools': list(self.recent_tools),
             'recent_save_error': self.recent_save_error,
             'shortcut_categories': categories,
@@ -201,6 +203,25 @@ class WorkbenchApi:
             'image_output_dir': str(self.image_output_dir),
             'lottery_presets': self.lottery_presets,
         }
+
+    SUPPORTED_LANGUAGES = ('zh-CN', 'zh-TW', 'ko', 'ja', 'en', 'fr', 'es', 'de', 'pt')
+
+    def _load_language(self):
+        try:
+            data = json.loads(self.lang_path.read_text(encoding='utf-8'))
+            code = data.get('language', 'zh-CN') if isinstance(data, dict) else 'zh-CN'
+            return code if code in self.SUPPORTED_LANGUAGES else 'zh-CN'
+        except (OSError, ValueError, TypeError):
+            return 'zh-CN'
+
+    def set_language(self, code):
+        lang = code if code in self.SUPPORTED_LANGUAGES else 'zh-CN'
+        try:
+            self.lang_path.parent.mkdir(parents=True, exist_ok=True)
+            self.lang_path.write_text(json.dumps({'language': lang}, ensure_ascii=False), encoding='utf-8')
+        except OSError:
+            pass
+        return {'ok': True, 'language': lang}
 
     def select_theme(self, name):
         _, new_t = theme.set_theme(name)

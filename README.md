@@ -5,8 +5,12 @@
 <h1 align="center">singletool</h1>
 
 <p align="center">
-  <strong>一款清爽、开箱即用的 Windows 本地桌面效率工具合集</strong><br />
-  <sub>Python 3.13 + PyWebView2 · 单文件免安装 Python · 5 大分类 / 11 项实用工具 · 7 套磨砂与简约主题</sub>
+  <strong>简体中文</strong> &nbsp;|&nbsp; <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
+  <strong>一款清爽、开箱即用的 Windows / Linux 本地桌面效率工具合集</strong><br />
+  <sub>Python 3.13 + PyWebView2 · 单文件免安装 Python · 5 大分类 / 11 项实用工具 · 7 套主题 · 9 种语言</sub>
 </p>
 
 <p align="center">
@@ -15,7 +19,7 @@
   </a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20%7C%20Linux-0078D4?style=flat-square" alt="Windows & Linux" />
   <img src="https://img.shields.io/badge/Stack-Python%203.13%20%2B%20WebView2-1f4638?style=flat-square" alt="Python + WebView2" />
-  <img src="https://img.shields.io/badge/Tests-111%20passed-177a63?style=flat-square" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-112%20passed-177a63?style=flat-square" alt="Tests" />
   <a href="CHANGELOG.md">
     <img src="https://img.shields.io/badge/Changelog-View-5c7369?style=flat-square" alt="Changelog" />
   </a>
@@ -39,6 +43,7 @@
 
 - **开箱即用，无需安装 Python**：Release 提供 PyInstaller 单文件独立包 `singletool.exe`，内置 Python 运行时与全部依赖（Windows 11 默认自带 WebView2 运行时）。
 - **统一视觉与 7 套主题**：默认 **玻璃磨砂**，支持 `暗夜磨砂`、`极简白`、`暖米白`、`青瓷绿`、`雾霭蓝`、`静谧黑` 一键切换，并同步 Windows 11 深/浅色标题栏。
+- **9 种界面语言即时切换**：内置简体中文、繁體中文、한국어、日本語、English、Français、Español、Deutsch、Português，自动保存偏好无需重启。
 - **全时间模块精确到毫秒**：动态指针时钟、世界时钟、秒表、倒计时、番茄钟均统一为 `HH:MM:SS.mmm`，配合 `tabular-nums` 等宽数字与窗口不可见自动暂停。
 - **跨设备通用三级校时**：
   1. 国内外多源 **SNTP（UDP 123）**：阿里云 / 腾讯 / Cloudflare / Windows / NTP Pool 并发查询，选取**最低 RTT** 节点。
@@ -104,7 +109,7 @@ python app.py
 python -m unittest -q
 ```
 
-当前 **111 项**单元测试全部通过。
+当前 **112 项**单元测试全部通过。
 
 ### 自行打包
 

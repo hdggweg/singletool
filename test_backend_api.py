@@ -140,3 +140,16 @@ class BackendApiTests(unittest.TestCase):
         self.assertTrue(pm['ok'])
         self.assertRegex(pm['display'], r'^\d{2}:\d{2}:\d{2}\.\d{3}$')
         api.pomo_action('reset')
+
+    def test_language_selection_and_validation(self):
+        import tempfile
+        from pathlib import Path
+        api = WorkbenchApi()
+        with tempfile.TemporaryDirectory() as td:
+            api.lang_path = Path(td) / 'language.json'
+            self.assertEqual(api._load_language(), 'zh-CN')
+            for code in ('zh-CN', 'zh-TW', 'ko', 'ja', 'en', 'fr', 'es', 'de', 'pt'):
+                res = api.set_language(code)
+                self.assertEqual(res['language'], code)
+                self.assertEqual(api._load_language(), code)
+            self.assertEqual(api.set_language('invalid-lang')['language'], 'zh-CN')

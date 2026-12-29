@@ -2254,3 +2254,36 @@ dialog.Drawer::backdrop {
     padding: 20px 18px 30px;
   }
 }
+
+/* ---------- Language Switcher ---------- */
+.lang-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.lang-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.lang-select {
+  appearance: auto;
+  background: var(--btn-bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  max-width: 128px;
+}
+
+.lang-select:hover {
+  background: var(--btn-hover);
+}

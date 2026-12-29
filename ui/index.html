@@ -54,6 +54,10 @@
       <nav id="sidebar-nav" class="nav-scroll scroller" aria-label="工具列表"></nav>
 
       <div class="sidebar-footer">
+        <div class="lang-picker-row">
+          <span class="lang-label">语言</span>
+          <select id="lang-select" class="lang-select" aria-label="Language"></select>
+        </div>
         <div class="theme-picker-title">
           <span>界面配色</span>
           <strong id="active-theme-name" style="font-weight:600;color:var(--fg);">玻璃磨砂</strong>
@@ -872,6 +876,7 @@ PNG 保留 16 位灰度精度；ICO 透明补边，遵循宽高限制，最大 2
 
   <div id="apple-toast" class="apple-toast" role="status" aria-live="polite"></div>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
