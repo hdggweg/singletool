@@ -13,7 +13,7 @@
   <a href="https://github.com/hdggweg/singletool/releases/latest">
     <img src="https://img.shields.io/github/v/release/hdggweg/singletool?style=flat-square&label=Release&color=0062cc" alt="Latest Release" />
   </a>
-  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4?style=flat-square" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20%7C%20Linux-0078D4?style=flat-square" alt="Windows & Linux" />
   <img src="https://img.shields.io/badge/Stack-Python%203.13%20%2B%20WebView2-1f4638?style=flat-square" alt="Python + WebView2" />
   <img src="https://img.shields.io/badge/Tests-111%20passed-177a63?style=flat-square" alt="Tests" />
   <a href="CHANGELOG.md">
@@ -70,10 +70,17 @@
 
 ### 方式一：直接下载使用（推荐）
 
-前往 [Releases](https://github.com/hdggweg/singletool/releases/latest) 下载 **`singletool.exe`**，双击即可运行，**无需安装 Python**。
+前往 [Releases](https://github.com/hdggweg/singletool/releases/latest) 下载对应平台包：
 
-> - **系统要求**：Windows 11（默认自带 WebView2）或已安装 Microsoft Edge WebView2 Runtime 的 Windows 10。
-> - **首次运行提示**：若从浏览器/聊天软件下载后弹出 SmartScreen 提示，可右键文件 → **属性** → 勾选 **“解除锁定”**，或点击 **“更多信息 → 仍要运行”**。
+- **Windows**：下载 **`singletool.exe`**，双击即可运行，**无需安装 Python**（Windows 11 默认自带 WebView2）。
+  > 若首次运行弹出 SmartScreen 提示，右键文件 → **属性** → 勾选 **“解除锁定”**，或点击 **“更多信息 → 仍要运行”**。
+- **Linux（x86_64）**：下载 **`singletool-linux-x86_64.tar.gz`**，解压后运行：
+  ```bash
+  tar -xzf singletool-linux-x86_64.tar.gz
+  chmod +x singletool
+  ./singletool
+  ```
+  > 需系统带有 GTK3 + WebKit2GTK（Ubuntu / Debian：`sudo apt install libwebkit2gtk-4.1-0 gir1.2-webkit2-4.1`）。
 
 ### 方式二：源码运行（需先下载源码）
 

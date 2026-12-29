@@ -3,4 +3,5 @@ build/
 dist/
 *.spec
 !singletool.spec
+!singletool-linux.spec
 cert/

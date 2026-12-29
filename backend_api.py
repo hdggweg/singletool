@@ -8,10 +8,15 @@ import json
 import math
 import os
 import queue
+import subprocess
+import sys
 import threading
 import time
 import webbrowser
-import winsound
+try:
+    import winsound
+except ImportError:
+    winsound = None
 from pathlib import Path
 import webview
 
@@ -281,7 +286,8 @@ class WorkbenchApi:
 
     def beep(self):
         try:
-            winsound.MessageBeep(winsound.MB_OK)
+            if winsound is not None:
+                winsound.MessageBeep(winsound.MB_OK)
         except Exception:
             pass
         return {'ok': True}
@@ -517,7 +523,7 @@ class WorkbenchApi:
             try:
                 content = raw.decode('utf-8-sig')
             except UnicodeDecodeError:
-                content = raw.decode('mbcs')
+                content = raw.decode('mbcs' if sys.platform == 'win32' else 'latin-1')
             check = self.hosts_check_before_save(content)
             if not check.get('ok'):
                 return check
@@ -813,7 +819,10 @@ class WorkbenchApi:
     def image_open_output_dir(self):
         try:
             self.image_output_dir.mkdir(parents=True, exist_ok=True)
-            os.startfile(str(self.image_output_dir))
+            if sys.platform == 'win32':
+                os.startfile(str(self.image_output_dir))
+            else:
+                subprocess.Popen(['xdg-open', str(self.image_output_dir)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return {'ok': True}
         except OSError as exc:
             return {'ok': False, 'error': str(exc)}

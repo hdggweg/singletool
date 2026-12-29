@@ -35,7 +35,7 @@ try:
 except ImportError:  # pragma: no cover
     win32pdh = None
 
-CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 SMBIOS_MEM_TYPES = {
     20: "DDR",
@@ -572,6 +572,8 @@ class SystemMonitor:
         )
 
         def worker() -> None:
+            if platform.system() != "Windows":
+                return
             try:
                 out = subprocess.check_output(
                     ["powershell", "-NoProfile", "-Command", ps_script],
@@ -649,6 +651,26 @@ class SystemMonitor:
         )
 
         def worker() -> None:
+            if platform.system() != "Windows":
+                parsed_linux: list[dict[str, Any]] = []
+                try:
+                    temps = getattr(psutil, "sensors_temperatures", lambda: {})() or {}
+                    for chip, entries in temps.items():
+                        for entry in entries:
+                            if entry.current and 0 < entry.current < 125:
+                                label = clean_hw_text(entry.label) or chip
+                                parsed_linux.append({
+                                    "name": label,
+                                    "source": chip,
+                                    "temp_c": round(float(entry.current), 1),
+                                    "level": temperature_level(float(entry.current)),
+                                })
+                except Exception:
+                    pass
+                with self._extra_temp_lock:
+                    self._extra_temps = parsed_linux[:8]
+                    self._extra_temp_probing = False
+                return
             parsed: list[dict[str, Any]] = []
             try:
                 out = subprocess.check_output(

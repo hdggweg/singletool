@@ -11,9 +11,14 @@ import sys
 import tempfile
 import uuid
 
-DATA = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'UtilityWorkbench'
-HOSTS = Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32/drivers/etc/hosts'
-DEFAULT_HOSTS = '# Hosts file reset by LzkMasterpiece\n# 127.0.0.1 localhost\n# ::1 localhost\n'
+IS_WIN = sys.platform == 'win32'
+if IS_WIN:
+    DATA = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'UtilityWorkbench'
+    HOSTS = Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32/drivers/etc/hosts'
+else:
+    DATA = Path(os.environ.get('XDG_DATA_HOME', str(Path.home() / '.local' / 'share'))) / 'singletool'
+    HOSTS = Path('/etc/hosts')
+DEFAULT_HOSTS = '# Hosts file reset by singletool\n# 127.0.0.1 localhost\n# ::1 localhost\n'
 
 def get_backup_directory():
     settings = DATA / 'settings.json'
@@ -48,17 +53,28 @@ def set_backup_directory(folder):
     return folder
 
 def run(args):
-    result = subprocess.run(args, capture_output=True, creationflags=0x08000000)
+    kwargs = {'capture_output': True}
+    if IS_WIN:
+        kwargs['creationflags'] = 0x08000000
+    result = subprocess.run(args, **kwargs)
     if result.returncode:
-        raise RuntimeError(result.stderr.decode('mbcs', errors='replace').strip() or result.stdout.decode('mbcs', errors='replace').strip() or f'操作失败 ({result.returncode})')
+        enc = 'mbcs' if IS_WIN else 'utf-8'
+        raise RuntimeError(result.stderr.decode(enc, errors='replace').strip() or result.stdout.decode(enc, errors='replace').strip() or f'操作失败 ({result.returncode})')
 
 def schedule(seconds):
     if not 1 <= seconds <= 315360000:
         raise ValueError('关机等待时间必须在 1 秒到 10 年之间')
-    run(['shutdown.exe', '/s', '/t', str(seconds), '/c', 'singletool：计划关机'])
+    if IS_WIN:
+        run(['shutdown.exe', '/s', '/t', str(seconds), '/c', 'singletool：计划关机'])
+    else:
+        mins = max(1, (int(seconds) + 59) // 60)
+        run(['shutdown', '-h', f'+{mins}', 'singletool：计划关机'])
 
 def cancel():
-    run(['shutdown.exe', '/a'])
+    if IS_WIN:
+        run(['shutdown.exe', '/a'])
+    else:
+        run(['shutdown', '-c'])
 
 def target_time(hour, minute, now=None, second=0):
     now = now or dt.datetime.now()
@@ -124,7 +140,8 @@ def write_hosts_checked(payload, original):
 
 def read_hosts():
     raw = HOSTS.read_bytes()
-    for encoding in ('utf-8-sig', 'mbcs'):
+    encodings = ('utf-8-sig', 'mbcs') if IS_WIN else ('utf-8-sig', 'utf-8', 'latin-1')
+    for encoding in encodings:
         try:
             return raw.decode(encoding), raw
         except UnicodeDecodeError:
@@ -147,6 +164,8 @@ def prepare_hosts_job(content, expected):
 
 def elevated_write(content, expected):
     """Stage a request; only this helper runs elevated. Detect concurrent edits."""
+    if not IS_WIN:
+        raise RuntimeError('Linux 下请使用 sudo 运行或通过 pkexec/终端手动编辑 /etc/hosts')
     job = prepare_hosts_job(content, expected)
     if getattr(sys, 'frozen', False):
         executable, args = sys.executable, ['--hosts-worker', str(job)]
@@ -186,7 +205,10 @@ def hosts_worker(job):
         write_hosts_checked(payload, raw)
         result = {'ok': True, 'backup': str(backup)}
         try:
-            run(['ipconfig.exe', '/flushdns'])
+            if IS_WIN:
+                run(['ipconfig.exe', '/flushdns'])
+            else:
+                run(['resolvectl', 'flush-caches'])
         except Exception as exc:
             result['warning'] = f'已保存，但刷新 DNS 失败：{exc}'
     except Exception as exc:

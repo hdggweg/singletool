@@ -3,6 +3,7 @@ import base64
 import ipaddress
 import json
 import socket
+import sys
 import time
 import threading
 import urllib.parse
@@ -54,7 +55,62 @@ def normalize_adapters(raw):
         rows.append(item)
     return sorted(rows,key=lambda r: (not bool(r.get('enabled')),str(r.get('name',''))))
 
+def _posix_local_info():
+    import psutil
+    from pathlib import Path
+    dns = []
+    try:
+        for line in Path('/etc/resolv.conf').read_text(encoding='utf-8', errors='ignore').splitlines():
+            parts = line.strip().split()
+            if len(parts) >= 2 and parts[0] == 'nameserver':
+                dns.append(parts[1])
+    except OSError:
+        pass
+    gateways = {}
+    try:
+        out = subprocess.check_output(['ip', 'route', 'show', 'default'], stderr=subprocess.DEVNULL, text=True, timeout=5)
+        for line in out.splitlines():
+            tokens = line.split()
+            if 'via' in tokens and 'dev' in tokens:
+                gw = tokens[tokens.index('via') + 1]
+                dev = tokens[tokens.index('dev') + 1]
+                gateways.setdefault(dev, []).append(gw)
+    except Exception:
+        pass
+    stats = psutil.net_if_stats()
+    rows = []
+    for idx, (name, addrs) in enumerate(psutil.net_if_addrs().items(), 1):
+        ips, subnets, mac = [], [], ''
+        for addr in addrs:
+            fam = getattr(addr, 'family', None)
+            if fam in (socket.AF_INET, socket.AF_INET6):
+                ips.append(addr.address)
+                if addr.netmask:
+                    subnets.append(addr.netmask)
+            elif getattr(socket, 'AF_PACKET', None) and fam == socket.AF_PACKET:
+                mac = addr.address
+        st = stats.get(name)
+        is_up = bool(st.isup) if st else False
+        rows.append({
+            'name': name,
+            'description': name,
+            'index': idx,
+            'status': 2 if is_up else 7,
+            'enabled': is_up and bool(ips),
+            'ips': ips,
+            'subnets': subnets,
+            'gateways': gateways.get(name, []),
+            'dns': dns if gateways.get(name) else [],
+            'mac': mac,
+            'dhcp': False,
+            'dhcp_server': '',
+            'speed': (st.speed * 1_000_000) if (st and st.speed > 0) else 0,
+        })
+    return {'hostname': socket.gethostname(), 'adapters': normalize_adapters(rows)}
+
 def local_info():
+    if sys.platform != 'win32':
+        return _posix_local_info()
     encoded = base64.b64encode(SCRIPT.encode('utf-16-le')).decode('ascii')
     result = subprocess.run(['powershell.exe','-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',encoded],
         capture_output=True,timeout=25,creationflags=0x08000000)

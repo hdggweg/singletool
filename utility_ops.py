@@ -2,7 +2,9 @@
 import base64
 import ipaddress
 import re
+import socket
 import subprocess
+import sys
 from pathlib import Path
 from PIL import Image,ImageOps
 
@@ -32,16 +34,36 @@ def clean_host(value):
 
 def diagnose(kind,host,port='443'):
     host=clean_host(host)
+    is_win = sys.platform == 'win32'
     if kind=='端口检测':
         number=int(port)
         if not 1<=number<=65535:raise ValueError('端口范围为 1–65535')
-        # Host is strictly restricted to IP/domain characters before script interpolation.
-        result=powershell(f"Test-NetConnection -ComputerName '{host}' -Port {number} -InformationLevel Quiet -WarningAction SilentlyContinue",20)
-        ok=result.strip().lower()=='true'
+        if is_win:
+            # Host is strictly restricted to IP/domain characters before script interpolation.
+            result=powershell(f"Test-NetConnection -ComputerName '{host}' -Port {number} -InformationLevel Quiet -WarningAction SilentlyContinue",20)
+            ok=result.strip().lower()=='true'
+        else:
+            try:
+                with socket.create_connection((host, number), timeout=5):
+                    ok = True
+            except OSError:
+                ok = False
         return f'{host}:{number}\n\n'+('TCP 连接成功' if ok else 'TCP 未连接成功：可能被拦截、超时或目标未监听；不代表整台主机离线。')
-    command=['ping.exe','-n','4','-w','1000',host] if kind=='Ping' else ['nslookup.exe','-timeout=3','-retry=1',host]
-    result=subprocess.run(command,capture_output=True,timeout=15,creationflags=0x08000000)
-    output=(result.stdout+result.stderr).decode('oem',errors='replace').strip()
+    if not is_win and kind != 'Ping':
+        try:
+            infos = socket.getaddrinfo(host, None)
+            addrs = list(dict.fromkeys(info[4][0] for info in infos))
+            return f'{kind} · {host}\n\n' + '\n'.join(addrs) + '\n\n退出码：0'
+        except OSError as exc:
+            return f'{kind} · {host}\n\n解析失败：{exc}\n\n退出码：1'
+    if is_win:
+        command=['ping.exe','-n','4','-w','1000',host] if kind=='Ping' else ['nslookup.exe','-timeout=3','-retry=1',host]
+        result=subprocess.run(command,capture_output=True,timeout=15,creationflags=0x08000000)
+        output=(result.stdout+result.stderr).decode('oem',errors='replace').strip()
+    else:
+        command=['ping','-c','4','-W','1',host]
+        result=subprocess.run(command,capture_output=True,timeout=15)
+        output=(result.stdout+result.stderr).decode('utf-8',errors='replace').strip()
     return f'{kind} · {host}\n\n{output}\n\n退出码：{result.returncode}'+('\nPing 失败不代表服务一定不可用，目标可能禁用 ICMP。' if kind=='Ping' else '')
 
 

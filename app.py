@@ -18,6 +18,8 @@ def resource_path(*parts):
 
 
 def _resolve_hwnd(window):
+    if sys.platform != 'win32':
+        return 0
     try:
         native = getattr(window, 'native', None)
         if native is not None and hasattr(native, 'Handle'):
@@ -32,7 +34,7 @@ def _resolve_hwnd(window):
 
 
 def _apply_win32_chrome(hwnd, is_dark=False, apply_icon=False):
-    if not hwnd:
+    if sys.platform != 'win32' or not hwnd:
         return
     # Windows 11 DWMWA_USE_IMMERSIVE_DARK_MODE (20, fallback 19)
     try:
@@ -133,7 +135,8 @@ class Workbench:
         self.api.attach_window(self.window)
         self.window.events.shown += self._on_shown
         self.window.events.closing += self._on_closing
-        webview.start(on_ready, self.window, gui='edgechromium', debug=False)
+        webview_gui = 'edgechromium' if sys.platform == 'win32' else None
+        webview.start(on_ready, self.window, gui=webview_gui, debug=False)
 
 
 def main():
