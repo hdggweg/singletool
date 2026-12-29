@@ -2,6 +2,18 @@
 
 本项目遵循语义化版本规范，记录 **singletool** 的版本变更。
 
+## [v1.1.0] - 2026-12-29
+
+### 新增
+- **9 种界面语言即时切换与持久化**：支持简体中文、繁體中文、한국어、日本語、English、Français、Español、Deutsch、Português（`ui/i18n.js` + `language.json`）。
+- **Linux 跨平台适配**：支持 Linux (x86_64) 原生运行与 GitHub Actions 自动构建（`singletool-linux-x86_64.tar.gz`）。
+- **英文说明文档**：新增图文并茂的 `README.en.md`，主页顶部支持中英文一键切换。
+
+### 测试
+- 核心单元测试增至 **112 项全部通过**。
+
+---
+
 ## [v1.0.0] - 2026-12-29
 
 **singletool 首个正式发布版本。**
