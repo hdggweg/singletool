@@ -1864,8 +1864,8 @@ kbd.apple-kbd {
 
 html[data-glass="true"] .fullscreen-overlay {
   background: var(--surface);
-  backdrop-filter: blur(36px) saturate(190%);
-  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 
 .fullscreen-overlay.open {
@@ -1959,8 +1959,8 @@ dialog.apple-dialog {
 
 html[data-glass="true"] dialog.apple-dialog {
   background: var(--surface);
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
 
 dialog:modal {

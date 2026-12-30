@@ -380,6 +380,16 @@ class SystemMonitor:
         self._pdh_gpu_util_counter = None
         self._pdh_gpu_vram_ded_counter = None
         self._pdh_gpu_vram_shr_counter = None
+        self._pdh_lock = threading.Lock()
+        self._pdh_tz_cache: list[dict[str, Any]] = []
+        self._pdh_gpu_cache: dict[str, Any] = {
+            "available": False,
+            "utilization": None,
+            "dedicated_mb": 0,
+            "shared_mb": 0,
+        }
+        self._pdh_probing = False
+        self._pdh_last_at = 0.0
         self._init_pdh_universal()
 
         # Cached NVIDIA GPU telemetry (optional enrichment)
@@ -409,17 +419,19 @@ class SystemMonitor:
         self._last_extra_temp_at = 0.0
 
         self._trigger_static_hw_probe()
+        self._trigger_pdh_probe()
         self._trigger_gpu_probe()
         self._trigger_extra_temp_probe()
         self._trigger_procs_probe("memory")
 
     def close(self) -> None:
-        if self._pdh_query is not None and win32pdh is not None:
-            try:
-                win32pdh.CloseQuery(self._pdh_query)
-            except Exception:
-                pass
-            self._pdh_query = None
+        with self._pdh_lock:
+            if self._pdh_query is not None and win32pdh is not None:
+                try:
+                    win32pdh.CloseQuery(self._pdh_query)
+                except Exception:
+                    pass
+                self._pdh_query = None
 
     def __del__(self) -> None:
         self.close()
@@ -487,7 +499,31 @@ class SystemMonitor:
         except Exception:
             self._pdh_query = None
 
+    def _trigger_pdh_probe(self) -> None:
+        if not self._pdh_query or win32pdh is None:
+            return
+        now = time.monotonic()
+        with self._pdh_lock:
+            if self._pdh_probing or (now - self._pdh_last_at) < 0.85:
+                return
+            self._pdh_probing = True
+            self._pdh_last_at = now
+
+        def worker() -> None:
+            tz_sensors, pdh_gpu = self._read_pdh_telemetry_sync()
+            with self._pdh_lock:
+                self._pdh_tz_cache = tz_sensors
+                self._pdh_gpu_cache = pdh_gpu
+                self._pdh_probing = False
+
+        threading.Thread(target=worker, daemon=True).start()
+
     def _read_pdh_telemetry(self) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        self._trigger_pdh_probe()
+        with self._pdh_lock:
+            return list(self._pdh_tz_cache), dict(self._pdh_gpu_cache)
+
+    def _read_pdh_telemetry_sync(self) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         tz_sensors: list[dict[str, Any]] = []
         pdh_gpu: dict[str, Any] = {
             "available": False,
@@ -495,10 +531,12 @@ class SystemMonitor:
             "dedicated_mb": 0,
             "shared_mb": 0,
         }
-        if not self._pdh_query or win32pdh is None:
+        with self._pdh_lock:
+            query = self._pdh_query
+        if not query or win32pdh is None:
             return tz_sensors, pdh_gpu
         try:
-            win32pdh.CollectQueryData(self._pdh_query)
+            win32pdh.CollectQueryData(query)
         except Exception:
             return tz_sensors, pdh_gpu
 

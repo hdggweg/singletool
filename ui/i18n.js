@@ -253,12 +253,42 @@
 
   function ensureObserver() {
     if (observer || !document.body) return;
-    observer = new MutationObserver(() => {
-      if (applying || current === 'zh-CN' || rafPending) return;
+    let pendingNodes = [];
+    observer = new MutationObserver((mutations) => {
+      if (applying || current === 'zh-CN') return;
+      for (const mut of mutations) {
+        if (!mut.addedNodes || mut.addedNodes.length === 0) continue;
+        for (const node of mut.addedNodes) {
+          pendingNodes.push(node);
+        }
+      }
+      if (pendingNodes.length === 0 || rafPending) return;
       rafPending = true;
       requestAnimationFrame(() => {
         rafPending = false;
-        applyDomTranslations(document.body);
+        const batch = pendingNodes;
+        pendingNodes = [];
+        applying = true;
+        try {
+          for (const node of batch) {
+            if (!node.isConnected) continue;
+            if (node.nodeType === 3) {
+              translateTextNode(node);
+            } else if (node.nodeType === 1) {
+              const txt = node.textContent || '';
+              if (!CJK_RE.test(txt)) continue;
+              translateAttrs(node);
+              const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+              let n;
+              while ((n = walker.nextNode())) translateTextNode(n);
+              if (node.querySelectorAll) {
+                node.querySelectorAll('[placeholder], [title], [aria-label]').forEach(translateAttrs);
+              }
+            }
+          }
+        } finally {
+          applying = false;
+        }
       });
     });
     observer.observe(document.body, { childList: true, subtree: true });
