@@ -43,7 +43,7 @@ from shortcuts import CHECKED, SHORTCUTS, SOURCE
 from system_monitor import SystemMonitor
 from timing import CITIES, Countdown, Stopwatch, city_time, duration_text
 
-APP_VERSION = 'v1.1.1'
+APP_VERSION = 'v1.2.0'
 
 TOOLS = [
     ('系统工具', '定时关机', '按时间或倒计时安排关机', 'shutdown_page'),
@@ -70,6 +70,8 @@ class WorkbenchApi:
         # Persistence paths
         self.theme_path = core.DATA / 'theme.json'
         self.lang_path = core.DATA / 'language.json'
+        self.prefs_path = core.DATA / 'prefs.json'
+        self.lottery_draft_path = core.DATA / 'lottery-draft.json'
         self.recent_path = core.DATA / 'recent-tools.json'
         self._sys_monitor = None
         self._sys_monitor_lock = threading.Lock()
@@ -191,6 +193,9 @@ class WorkbenchApi:
             'theme_order': list(theme.THEME_ORDER),
             'current_theme': theme.current_name(),
             'language': self._load_language(),
+            'hidden_tools': self._load_hidden_tools(),
+            'last_tool': self._resolve_last_tool(),
+            'lottery_draft': self.lottery_load_draft(),
             'recent_tools': list(self.recent_tools),
             'recent_save_error': self.recent_save_error,
             'shortcut_categories': categories,
@@ -213,6 +218,97 @@ class WorkbenchApi:
             return code if code in self.SUPPORTED_LANGUAGES else 'zh-CN'
         except (OSError, ValueError, TypeError):
             return 'zh-CN'
+
+    def _load_hidden_tools(self):
+        valid = {t[3] for t in TOOLS}
+        try:
+            data = json.loads(self.prefs_path.read_text(encoding='utf-8'))
+            raw = data.get('hidden_tools', []) if isinstance(data, dict) else []
+            hidden = [b for b in raw if isinstance(b, str) and b in valid]
+            # Always keep at least one visible tool.
+            return hidden if len(hidden) < len(valid) else []
+        except (OSError, ValueError, TypeError):
+            return []
+
+    def save_hidden_tools(self, builders):
+        valid = {t[3] for t in TOOLS}
+        if not isinstance(builders, list):
+            return {'ok': False, 'error': '参数格式无效'}
+        hidden = [b for b in dict.fromkeys(builders) if isinstance(b, str) and b in valid]
+        if len(hidden) >= len(valid):
+            return {'ok': False, 'error': '至少保留 1 个可见工具'}
+        try:
+            self.prefs_path.parent.mkdir(parents=True, exist_ok=True)
+            self.prefs_path.write_text(json.dumps({'hidden_tools': hidden}, ensure_ascii=False), encoding='utf-8')
+        except OSError as exc:
+            return {'ok': False, 'error': str(exc)}
+        return {'ok': True, 'hidden_tools': hidden}
+
+    def _resolve_last_tool(self):
+        hidden = set(self._load_hidden_tools())
+        for b in self.recent_tools:
+            if b not in hidden:
+                return b
+        # Default landing page: performance monitor (or first visible tool) instead of low-frequency shutdown.
+        if 'perf_page' not in hidden:
+            return 'perf_page'
+        for _, _, _, b in TOOLS:
+            if b not in hidden:
+                return b
+        return 'shutdown_page'
+
+    def lottery_load_draft(self):
+        try:
+            data = json.loads(self.lottery_draft_path.read_text(encoding='utf-8'))
+            return data if isinstance(data, dict) else {}
+        except (OSError, ValueError, TypeError):
+            return {}
+
+    def lottery_save_draft(self, draft):
+        if not isinstance(draft, dict):
+            return {'ok': False, 'error': '草稿格式无效'}
+        safe = {
+            'mode': str(draft.get('mode', '名单抽奖')),
+            'names_text': str(draft.get('names_text', ''))[:200000],
+            'start': str(draft.get('start', '1'))[:20],
+            'end': str(draft.get('end', '100'))[:20],
+            'count': str(draft.get('count', '1'))[:10],
+            'event': str(draft.get('event', ''))[:80],
+            'prize': str(draft.get('prize', ''))[:80],
+            'wheel_rows': draft.get('wheel_rows', [])[:200] if isinstance(draft.get('wheel_rows'), list) else [],
+        }
+        try:
+            self.lottery_draft_path.parent.mkdir(parents=True, exist_ok=True)
+            self.lottery_draft_path.write_text(json.dumps(safe, ensure_ascii=False), encoding='utf-8')
+        except OSError as exc:
+            return {'ok': False, 'error': str(exc)}
+        return {'ok': True}
+
+    @staticmethod
+    def _version_tuple(tag):
+        import re
+        nums = [int(x) for x in re.findall(r'\d+', str(tag or ''))[:4]]
+        return tuple(nums + [0] * (4 - len(nums)))
+
+    def check_update(self):
+        import urllib.request
+        url = 'https://api.github.com/repos/hdggweg/singletool/releases/latest'
+        req = urllib.request.Request(url, headers={'User-Agent': 'singletool-update-checker/1.0', 'Accept': 'application/vnd.github+json'})
+        try:
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                data = json.loads(resp.read().decode('utf-8'))
+            latest = str(data.get('tag_name', '')).strip()
+            html_url = str(data.get('html_url', 'https://github.com/hdggweg/singletool/releases/latest'))
+            has_update = bool(latest) and (self._version_tuple(latest) > self._version_tuple(APP_VERSION))
+            return {
+                'ok': True,
+                'current': APP_VERSION,
+                'latest': latest or APP_VERSION,
+                'has_update': has_update,
+                'url': html_url,
+            }
+        except Exception as exc:
+            return {'ok': False, 'current': APP_VERSION, 'error': str(exc)}
 
     def set_language(self, code):
         lang = code if code in self.SUPPORTED_LANGUAGES else 'zh-CN'

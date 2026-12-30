@@ -153,3 +153,36 @@ class BackendApiTests(unittest.TestCase):
                 self.assertEqual(res['language'], code)
                 self.assertEqual(api._load_language(), code)
             self.assertEqual(api.set_language('invalid-lang')['language'], 'zh-CN')
+
+    def test_hidden_tools_and_last_tool(self):
+        import tempfile
+        from pathlib import Path
+        api = WorkbenchApi()
+        with tempfile.TemporaryDirectory() as td:
+            api.prefs_path = Path(td) / 'prefs.json'
+            api.recent_tools = []
+            # Default landing page is perf_page (not shutdown_page)
+            self.assertEqual(api._resolve_last_tool(), 'perf_page')
+            res = api.save_hidden_tools(['perf_page', 'shutdown_page'])
+            self.assertTrue(res['ok'])
+            self.assertEqual(api._load_hidden_tools(), ['perf_page', 'shutdown_page'])
+            # Must not allow hiding all tools
+            all_builders = [t[3] for t in TOOLS]
+            self.assertFalse(api.save_hidden_tools(all_builders)['ok'])
+
+    def test_lottery_draft_persistence(self):
+        import tempfile
+        from pathlib import Path
+        api = WorkbenchApi()
+        with tempfile.TemporaryDirectory() as td:
+            api.lottery_draft_path = Path(td) / 'lottery-draft.json'
+            self.assertEqual(api.lottery_load_draft(), {})
+            ok = api.lottery_save_draft({'names_text': 'Alice\nBob', 'event': 'Annual Party', 'count': '2'})
+            self.assertTrue(ok['ok'])
+            loaded = api.lottery_load_draft()
+            self.assertEqual(loaded['names_text'], 'Alice\nBob')
+            self.assertEqual(loaded['event'], 'Annual Party')
+
+    def test_version_tuple_comparison(self):
+        self.assertGreater(WorkbenchApi._version_tuple('v1.2.0'), WorkbenchApi._version_tuple('v1.1.1'))
+        self.assertEqual(WorkbenchApi._version_tuple('v1.2.0'), WorkbenchApi._version_tuple('1.2.0'))

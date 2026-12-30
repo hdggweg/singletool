@@ -63,7 +63,12 @@
           <strong id="active-theme-name" style="font-weight:600;color:var(--fg);">玻璃磨砂</strong>
         </div>
         <div id="theme-swatches"></div>
-        <div id="app-version" class="version-tag">v2.2.4</div>
+        <div class="footer-meta-row">
+          <button type="button" id="check-update-btn" class="footer-link-btn" title="Check for updates">
+            <span id="app-version">v1.2.0</span> · <span id="check-update-label">检查更新</span>
+          </button>
+          <button type="button" id="manage-tools-btn" class="footer-link-btn" title="Customize tools">自定义</button>
+        </div>
       </div>
     </aside>
 
@@ -871,6 +876,18 @@ PNG 保留 16 位灰度精度；ICO 透明补边，遵循宽高限制，最大 2
         <button type="button" id="wheel-batch-append" class="btn">追加到末尾</button>
       </div>
       <button type="button" id="wheel-batch-cancel" class="btn">取消</button>
+    </div>
+  </dialog>
+
+  <dialog id="tools-mgr-dialog" class="apple-dialog" closedby="any" aria-labelledby="tools-mgr-title">
+    <div class="dialog-body">
+      <h3 id="tools-mgr-title" class="dialog-title">自定义可见工具</h3>
+      <p class="dialog-desc">勾选你想在侧栏保留的工具（至少保留 1 个），自动保存。</p>
+      <div id="tools-mgr-list" class="tools-mgr-list"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="tools-mgr-close">取消</button>
+        <button type="button" class="btn btn-primary" id="tools-mgr-save">保存</button>
+      </div>
     </div>
   </dialog>
 

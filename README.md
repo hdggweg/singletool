@@ -19,7 +19,10 @@
   </a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20%7C%20Linux-0078D4?style=flat-square" alt="Windows & Linux" />
   <img src="https://img.shields.io/badge/Stack-Python%203.13%20%2B%20WebView2-1f4638?style=flat-square" alt="Python + WebView2" />
-  <img src="https://img.shields.io/badge/Tests-112%20passed-177a63?style=flat-square" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-115%20passed-177a63?style=flat-square" alt="Tests" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-5c7369?style=flat-square" alt="MIT License" />
+  </a>
   <a href="CHANGELOG.md">
     <img src="https://img.shields.io/badge/Changelog-View-5c7369?style=flat-square" alt="Changelog" />
   </a>
@@ -109,7 +112,7 @@ python app.py
 python -m unittest -q
 ```
 
-当前 **112 项**单元测试全部通过。
+当前 **115 项**单元测试全部通过。
 
 ### 自行打包
 

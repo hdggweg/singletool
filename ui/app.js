@@ -361,13 +361,15 @@
   function renderNavigation() {
     const query = $('tool-search').value.trim();
     const allowed = state.toolSearchFilter; // null means show all
-    const tools = state.boot.tools.filter((t) => !allowed || allowed.includes(t.builder));
-    const toolsByBuilder = Object.fromEntries(state.boot.tools.map((t) => [t.builder, t]));
+    const hiddenSet = new Set(state.hiddenTools || []);
+    const visibleAll = state.boot.tools.filter((t) => !hiddenSet.has(t.builder));
+    const tools = visibleAll.filter((t) => !allowed || allowed.includes(t.builder));
+    const toolsByBuilder = Object.fromEntries(visibleAll.map((t) => [t.builder, t]));
 
     const tr = (s) => (window.i18n ? window.i18n.t(s) : s);
     $('tool-count-hint').textContent = window.i18n
-      ? window.i18n.countHint(state.boot.tools.length, query, tools.length)
-      : (query ? `找到 ${tools.length} 个工具 · Enter 打开` : `${state.boot.tools.length} 个工具 · 支持拼音 / 首字母`);
+      ? window.i18n.countHint(visibleAll.length, query, tools.length)
+      : (query ? `找到 ${tools.length} 个工具 · Enter 打开` : `${visibleAll.length} 个工具 · 支持拼音 / 首字母`);
 
     [$('sidebar-nav'), $('drawer-nav-list')].forEach((navEl) => {
       if (!navEl) return;
@@ -3055,8 +3057,111 @@
     state.themesMap = Object.fromEntries(boot.themes.map((t) => [t.name, t]));
     state.currentTheme = boot.current_theme;
     state.recentTools = boot.recent_tools || [];
+    state.hiddenTools = boot.hidden_tools || [];
     state.recentSaveError = boot.recent_save_error;
     state.lotPresets = boot.lottery_presets || [];
+
+    // Restore saved lottery draft if available
+    if (boot.lottery_draft && typeof boot.lottery_draft === 'object') {
+      const d = boot.lottery_draft;
+      if (d.names_text && $('lot-names')) $('lot-names').value = d.names_text;
+      if (d.start && $('lot-start')) $('lot-start').value = d.start;
+      if (d.end && $('lot-end')) $('lot-end').value = d.end;
+      if (d.count && $('lot-count')) $('lot-count').value = d.count;
+      if (d.event && $('lot-event')) $('lot-event').value = d.event;
+      if (d.prize && $('lot-prize')) $('lot-prize').value = d.prize;
+      if (Array.isArray(d.wheel_rows) && d.wheel_rows.length > 0) {
+        state.wheelRows = d.wheel_rows;
+      }
+    }
+
+    // Debounced lottery draft autosave
+    let draftTimer = null;
+    const scheduleLotteryDraft = () => {
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => {
+        if (!api()) return;
+        api().lottery_save_draft({
+          mode: state.lotMode,
+          names_text: $('lot-names') ? $('lot-names').value : '',
+          start: $('lot-start') ? $('lot-start').value : '1',
+          end: $('lot-end') ? $('lot-end').value : '100',
+          count: $('lot-count') ? $('lot-count').value : '1',
+          event: $('lot-event') ? $('lot-event').value : '',
+          prize: $('lot-prize') ? $('lot-prize').value : '',
+          wheel_rows: state.wheelRows,
+        });
+      }, 600);
+    };
+    ['lot-names', 'lot-start', 'lot-end', 'lot-count', 'lot-event', 'lot-prize'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('input', scheduleLotteryDraft);
+    });
+
+    // Check for updates button
+    const updBtn = $('check-update-btn');
+    if (updBtn) {
+      updBtn.addEventListener('click', async () => {
+        if (!api()) return;
+        const lbl = $('check-update-label');
+        if (lbl) lbl.textContent = '…';
+        const res = await api().check_update();
+        if (lbl) lbl.textContent = '检查更新';
+        if (!res.ok) {
+          await showAlert('检查更新失败', res.error || '请检查网络连接');
+        } else if (res.has_update) {
+          const go = await askConfirm('发现新版本 ' + res.latest, `当前版本 ${res.current}，是否打开下载页面？`);
+          if (go) api().open_external(res.url);
+        } else {
+          showToast(`已是最新版本 (${res.current})`);
+        }
+      });
+    }
+
+    // Customize visible tools dialog
+    const mgrBtn = $('manage-tools-btn');
+    const mgrDlg = $('tools-mgr-dialog');
+    if (mgrBtn && mgrDlg) {
+      mgrBtn.addEventListener('click', () => {
+        const list = $('tools-mgr-list');
+        const hidden = new Set(state.hiddenTools || []);
+        list.innerHTML = '';
+        state.boot.tools.forEach((t) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'tools-mgr-item';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = t.builder;
+          cb.checked = !hidden.has(t.builder);
+          const span = document.createElement('span');
+          span.textContent = window.i18n ? window.i18n.t(t.name) : t.name;
+          lbl.appendChild(cb);
+          lbl.appendChild(span);
+          list.appendChild(lbl);
+        });
+        mgrDlg.showModal();
+      });
+      $('tools-mgr-close')?.addEventListener('click', () => mgrDlg.close());
+      $('tools-mgr-save')?.addEventListener('click', async () => {
+        const boxes = Array.from(document.querySelectorAll('#tools-mgr-list input[type="checkbox"]'));
+        const nextHidden = boxes.filter((b) => !b.checked).map((b) => b.value);
+        if (nextHidden.length >= state.boot.tools.length) {
+          showToast('至少保留 1 个可见工具');
+          return;
+        }
+        const res = api() ? await api().save_hidden_tools(nextHidden) : { ok: true, hidden_tools: nextHidden };
+        if (res.ok) {
+          state.hiddenTools = res.hidden_tools;
+          renderNavigation();
+          if (state.hiddenTools.includes(state.activeTool)) {
+            const firstVis = state.boot.tools.find((t) => !state.hiddenTools.includes(t.builder));
+            if (firstVis) openTool(firstVis.builder, false);
+          }
+          mgrDlg.close();
+          showToast('已保存');
+        }
+      });
+    }
 
     $('app-version').textContent = boot.version;
     $('hosts-path-text').textContent = boot.hosts_path;
@@ -3098,6 +3203,10 @@
     applyThemePalette(state.themesMap[state.currentTheme]);
     renderNavigation();
     if (boot.language) applyLanguage(boot.language, false);
+    // Open remembered last tool (or performance monitor by default)
+    if (boot.last_tool && boot.last_tool !== state.activeTool) {
+      openTool(boot.last_tool, false);
+    }
     selectLotteryPreset(0, true);
     updateShutdownPreview();
     startBackgroundLoops();
