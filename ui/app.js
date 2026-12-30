@@ -3058,6 +3058,7 @@
     state.currentTheme = boot.current_theme;
     state.recentTools = boot.recent_tools || [];
     state.hiddenTools = boot.hidden_tools || [];
+    state.closeToTray = boot.close_to_tray !== false;
     state.recentSaveError = boot.recent_save_error;
     state.lotPresets = boot.lottery_presets || [];
 
@@ -3110,7 +3111,8 @@
         if (!res.ok) {
           await showAlert('检查更新失败', res.error || '请检查网络连接');
         } else if (res.has_update) {
-          const go = await askConfirm('发现新版本 ' + res.latest, `当前版本 ${res.current}，是否打开下载页面？`);
+          const msg = `当前版本 ${res.current}，最新版本 ${res.latest}。` + (res.notes ? `\n\n${res.notes}` : '\n\n是否打开下载页面？');
+          const go = await askConfirm('发现新版本 ' + res.latest, msg);
           if (go) api().open_external(res.url);
         } else {
           showToast(`已是最新版本 (${res.current})`);
@@ -3139,6 +3141,8 @@
           lbl.appendChild(span);
           list.appendChild(lbl);
         });
+        const trayCheck = $('close-to-tray-check');
+        if (trayCheck) trayCheck.checked = state.closeToTray !== false;
         mgrDlg.showModal();
       });
       $('tools-mgr-close')?.addEventListener('click', () => mgrDlg.close());
@@ -3148,6 +3152,11 @@
         if (nextHidden.length >= state.boot.tools.length) {
           showToast('至少保留 1 个可见工具');
           return;
+        }
+        const trayCheck = $('close-to-tray-check');
+        if (trayCheck) {
+          state.closeToTray = Boolean(trayCheck.checked);
+          if (api()) await api().set_close_to_tray(state.closeToTray);
         }
         const res = api() ? await api().save_hidden_tools(nextHidden) : { ok: true, hidden_tools: nextHidden };
         if (res.ok) {

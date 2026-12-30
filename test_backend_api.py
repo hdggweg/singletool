@@ -186,3 +186,16 @@ class BackendApiTests(unittest.TestCase):
     def test_version_tuple_comparison(self):
         self.assertGreater(WorkbenchApi._version_tuple('v1.2.0'), WorkbenchApi._version_tuple('v1.1.1'))
         self.assertEqual(WorkbenchApi._version_tuple('v1.2.0'), WorkbenchApi._version_tuple('1.2.0'))
+
+    def test_close_to_tray_and_tip_once(self):
+        import tempfile
+        from pathlib import Path
+        api = WorkbenchApi()
+        with tempfile.TemporaryDirectory() as td:
+            api.prefs_path = Path(td) / 'prefs.json'
+            self.assertTrue(api.get_close_to_tray())
+            self.assertTrue(api.consume_tray_tip())
+            self.assertFalse(api.consume_tray_tip())
+            res = api.set_close_to_tray(False)
+            self.assertTrue(res['ok'])
+            self.assertFalse(api.get_close_to_tray())

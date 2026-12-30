@@ -21,14 +21,14 @@
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-0078D4?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Python-3.13%20%2B%20WebView2-1f4638?style=flat-square" alt="Tech Stack" />
   <img src="https://img.shields.io/badge/i18n-9%20Languages-6f42c1?style=flat-square" alt="Languages" />
-  <img src="https://img.shields.io/badge/Tests-115%20passed-177a63?style=flat-square" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-116%20passed-177a63?style=flat-square" alt="Tests" />
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-5c7369?style=flat-square" alt="MIT License" />
   </a>
 </p>
 
 <p>
-  <a href="https://github.com/hdggweg/singletool/releases/latest"><strong>立即下载 v1.3.0</strong></a>
+  <a href="https://github.com/hdggweg/singletool/releases/latest"><strong>立即下载 v1.4.0</strong></a>
   &nbsp;·&nbsp;
   <a href="#界面预览">界面预览</a>
   &nbsp;·&nbsp;
@@ -137,7 +137,7 @@ python app.py
 ### 运行测试与自行打包
 
 ```bash
-# 运行全部 115 项单元测试
+# 运行全部 116 项单元测试
 python -m unittest -q
 
 # 打包 Windows 单文件版 -> dist/singletool.exe
@@ -148,6 +148,19 @@ python -m PyInstaller --noconfirm singletool-onedir.spec
 ```
 
 Linux 版由 `.github/workflows/build-linux.yml` 在推送 `v*` 标签或手动触发时自动于 Ubuntu 云端构建并挂载至对应 Release。
+
+---
+
+## 跨平台能力对照（Windows vs Linux）
+
+| 功能 | Windows | Linux (x86_64) |
+| --- | :---: | :---: |
+| 时间工具 / 抽奖 / 图片 / 二维码 / 测速 / 诊断 / 9 语言 / 7 主题 | ✅ | ✅ |
+| 性能负载（CPU / 内存 / 磁盘 / 网络 / 进程） | ✅ | ✅ |
+| 温度与 GPU 探测 | ✅（PDH / `nvidia-smi`） | 🟡（`sensors_temperatures` / 可选 `nvidia-smi`） |
+| 定时关机 | ✅（`shutdown.exe`） | ✅（`shutdown -h`，需权限） |
+| Hosts 管理写入 | ✅（独立 UAC 提权助手） | 🟡（只读浏览，写入需 `sudo`/终端） |
+| 系统托盘后台常驻 + 关闭行为开关 | ✅ | ⚪（直接退出） |
 
 ---
 

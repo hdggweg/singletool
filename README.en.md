@@ -21,14 +21,14 @@
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-0078D4?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Python-3.13%20%2B%20WebView2-1f4638?style=flat-square" alt="Tech Stack" />
   <img src="https://img.shields.io/badge/i18n-9%20Languages-6f42c1?style=flat-square" alt="Languages" />
-  <img src="https://img.shields.io/badge/Tests-115%20passed-177a63?style=flat-square" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-116%20passed-177a63?style=flat-square" alt="Tests" />
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-5c7369?style=flat-square" alt="MIT License" />
   </a>
 </p>
 
 <p>
-  <a href="https://github.com/hdggweg/singletool/releases/latest"><strong>Download v1.3.0</strong></a>
+  <a href="https://github.com/hdggweg/singletool/releases/latest"><strong>Download v1.4.0</strong></a>
   &nbsp;·&nbsp;
   <a href="#screenshots">Screenshots</a>
   &nbsp;·&nbsp;
@@ -137,7 +137,7 @@ python app.py
 ### Tests & Building
 
 ```bash
-# Run all 115 unit tests
+# Run all 116 unit tests
 python -m unittest -q
 
 # Build Windows single-file EXE -> dist/singletool.exe
@@ -148,6 +148,19 @@ python -m PyInstaller --noconfirm singletool-onedir.spec
 ```
 
 Linux binaries are built automatically by `.github/workflows/build-linux.yml` whenever a `v*` tag is pushed.
+
+---
+
+## Platform Parity (Windows vs Linux)
+
+| Feature | Windows | Linux (x86_64) |
+| --- | :---: | :---: |
+| Time / Lottery / Image / QR / Speed / Diagnostics / 9 langs / 7 themes | ✅ | ✅ |
+| Performance (CPU / RAM / Disk / Net / Processes) | ✅ | ✅ |
+| Temperature & GPU probes | ✅ (PDH / `nvidia-smi`) | 🟡 (`sensors_temperatures` / optional `nvidia-smi`) |
+| Shutdown Timer | ✅ (`shutdown.exe`) | ✅ (`shutdown -h`, requires permission) |
+| Hosts File Editing | ✅ (elevated UAC helper) | 🟡 (read-only view; edit via `sudo`/terminal) |
+| System Tray & Close Behavior Toggle | ✅ | ⚪ (exits directly) |
 
 ---
 

@@ -43,7 +43,7 @@ from shortcuts import CHECKED, SHORTCUTS, SOURCE
 from system_monitor import SystemMonitor
 from timing import CITIES, Countdown, Stopwatch, city_time, duration_text
 
-APP_VERSION = 'v1.3.0'
+APP_VERSION = 'v1.4.0'
 
 TOOLS = [
     ('系统工具', '定时关机', '按时间或倒计时安排关机', 'shutdown_page'),
@@ -194,6 +194,7 @@ class WorkbenchApi:
             'current_theme': theme.current_name(),
             'language': self._load_language(),
             'hidden_tools': self._load_hidden_tools(),
+            'close_to_tray': self.get_close_to_tray(),
             'last_tool': self._resolve_last_tool(),
             'lottery_draft': self.lottery_load_draft(),
             'recent_tools': list(self.recent_tools),
@@ -219,16 +220,47 @@ class WorkbenchApi:
         except (OSError, ValueError, TypeError):
             return 'zh-CN'
 
-    def _load_hidden_tools(self):
-        valid = {t[3] for t in TOOLS}
+    def _read_prefs(self):
         try:
             data = json.loads(self.prefs_path.read_text(encoding='utf-8'))
-            raw = data.get('hidden_tools', []) if isinstance(data, dict) else []
-            hidden = [b for b in raw if isinstance(b, str) and b in valid]
-            # Always keep at least one visible tool.
-            return hidden if len(hidden) < len(valid) else []
+            return data if isinstance(data, dict) else {}
         except (OSError, ValueError, TypeError):
+            return {}
+
+    def _write_prefs(self, updates):
+        data = self._read_prefs()
+        data.update(updates)
+        self.prefs_path.parent.mkdir(parents=True, exist_ok=True)
+        self.prefs_path.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
+
+    def get_close_to_tray(self):
+        return bool(self._read_prefs().get('close_to_tray', True))
+
+    def set_close_to_tray(self, enabled):
+        val = bool(enabled)
+        try:
+            self._write_prefs({'close_to_tray': val})
+            return {'ok': True, 'close_to_tray': val}
+        except OSError as exc:
+            return {'ok': False, 'error': str(exc)}
+
+    def consume_tray_tip(self):
+        data = self._read_prefs()
+        if data.get('tray_tip_shown'):
+            return False
+        try:
+            self._write_prefs({'tray_tip_shown': True})
+        except OSError:
+            pass
+        return True
+
+    def _load_hidden_tools(self):
+        valid = {t[3] for t in TOOLS}
+        raw = self._read_prefs().get('hidden_tools', [])
+        if not isinstance(raw, list):
             return []
+        hidden = [b for b in raw if isinstance(b, str) and b in valid]
+        return hidden if len(hidden) < len(valid) else []
 
     def save_hidden_tools(self, builders):
         valid = {t[3] for t in TOOLS}
@@ -238,8 +270,7 @@ class WorkbenchApi:
         if len(hidden) >= len(valid):
             return {'ok': False, 'error': '至少保留 1 个可见工具'}
         try:
-            self.prefs_path.parent.mkdir(parents=True, exist_ok=True)
-            self.prefs_path.write_text(json.dumps({'hidden_tools': hidden}, ensure_ascii=False), encoding='utf-8')
+            self._write_prefs({'hidden_tools': hidden})
         except OSError as exc:
             return {'ok': False, 'error': str(exc)}
         return {'ok': True, 'hidden_tools': hidden}
@@ -299,6 +330,8 @@ class WorkbenchApi:
                 data = json.loads(resp.read().decode('utf-8'))
             latest = str(data.get('tag_name', '')).strip()
             html_url = str(data.get('html_url', 'https://github.com/hdggweg/singletool/releases/latest'))
+            body = str(data.get('body', '') or '').strip()
+            notes = body[:320] + ('…' if len(body) > 320 else '')
             has_update = bool(latest) and (self._version_tuple(latest) > self._version_tuple(APP_VERSION))
             return {
                 'ok': True,
@@ -306,6 +339,7 @@ class WorkbenchApi:
                 'latest': latest or APP_VERSION,
                 'has_update': has_update,
                 'url': html_url,
+                'notes': notes,
             }
         except Exception as exc:
             return {'ok': False, 'current': APP_VERSION, 'error': str(exc)}

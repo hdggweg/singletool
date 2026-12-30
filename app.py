@@ -164,10 +164,15 @@ class Workbench:
         if self.api.force_close or self._tray_exit:
             self._stop_tray()
             return True
-        if self._tray is not None and not self.api.has_blocking_tasks():
+        if self._tray is not None and self.api.get_close_to_tray() and not self.api.has_blocking_tasks():
             try:
                 if self.window is not None:
                     self.window.hide()
+                if self.api.consume_tray_tip():
+                    try:
+                        self._tray.notify('已最小化到系统托盘，双击图标恢复，右键可退出', 'singletool')
+                    except Exception:
+                        pass
                 return False
             except Exception:
                 pass
