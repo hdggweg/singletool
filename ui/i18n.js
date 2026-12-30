@@ -22,6 +22,97 @@
     return key;
   }
 
+  const DYN_TEMPLATES = {
+    today: { 'zh-TW': '今天', ko: '오늘', ja: '今日', en: 'today', fr: 'aujourd’hui', es: 'hoy', de: 'heute', pt: 'hoje' },
+    tomorrow: { 'zh-TW': '明天', ko: '내일', ja: '明日', en: 'tomorrow', fr: 'demain', es: 'mañana', de: 'morgen', pt: 'amanhã' },
+    shutdown_eta: {
+      'zh-TW': (d, tm, eta) => `預計於 ${d} ${tm} 關機（約 ${eta} 後）`,
+      ko: (d, tm, eta) => `${d} ${tm} 종료 예정 (약 ${eta} 후)`,
+      ja: (d, tm, eta) => `${d} ${tm} にシャットダウン予定（約 ${eta} 後）`,
+      en: (d, tm, eta) => `Scheduled for ${d} at ${tm} (in ~${eta})`,
+      fr: (d, tm, eta) => `Arrêt prévu ${d} à ${tm} (dans ~${eta})`,
+      es: (d, tm, eta) => `Apagado ${d} a las ${tm} (en ~${eta})`,
+      de: (d, tm, eta) => `Herunterfahren ${d} um ${tm} (in ~${eta})`,
+      pt: (d, tm, eta) => `Desligamento ${d} às ${tm} (em ~${eta})`,
+    },
+    sc_source: {
+      'zh-TW': (d) => `來源：Microsoft 官方文件 ↗ · 核對於 ${d}`,
+      ko: (d) => `출처: Microsoft 공식 문서 ↗ · 확인일 ${d}`,
+      ja: (d) => `出典: Microsoft 公式ドキュメント ↗ · 確認日 ${d}`,
+      en: (d) => `Source: Microsoft Docs ↗ · Verified ${d}`,
+      fr: (d) => `Source : Microsoft Docs ↗ · Vérifié le ${d}`,
+      es: (d) => `Fuente: Microsoft Docs ↗ · Verificado ${d}`,
+      de: (d) => `Quelle: Microsoft Docs ↗ · Geprüft am ${d}`,
+      pt: (d) => `Fonte: Microsoft Docs ↗ · Verificado em ${d}`,
+    },
+    lot_prog_wait: {
+      'zh-TW': (a, b, n) => `獎項進度 ${a}/${b} 名 · 名單 ${n} 人 · 等待匯入名單`,
+      ko: (a, b, n) => `진행 ${a}/${b}명 · 명단 ${n}명 · 명단 가져오기 대기`,
+      ja: (a, b, n) => `進捗 ${a}/${b} 名 · 登録 ${n} 名 · リスト入力待ち`,
+      en: (a, b, n) => `Progress ${a}/${b} · ${n} entries · Waiting for list`,
+      fr: (a, b, n) => `Progrès ${a}/${b} · ${n} entrées · En attente`,
+      es: (a, b, n) => `Progreso ${a}/${b} · ${n} entradas · Esperando lista`,
+      de: (a, b, n) => `Fortschritt ${a}/${b} · ${n} Einträge · Warte auf Liste`,
+      pt: (a, b, n) => `Progresso ${a}/${b} · ${n} itens · Aguardando lista`,
+    },
+    lot_summary: {
+      'zh-TW': (n, e) => `名單 ${n} 人 · 可抽取 ${e} 人`,
+      ko: (n, e) => `명단 ${n}명 · 가능 ${e}명`,
+      ja: (n, e) => `登録 ${n} 名 · 対象 ${e} 名`,
+      en: (n, e) => `${n} entries · ${e} eligible`,
+      fr: (n, e) => `${n} entrées · ${e} éligibles`,
+      es: (n, e) => `${n} entradas · ${e} elegibles`,
+      de: (n, e) => `${n} Einträge · ${e} verfügbar`,
+      pt: (n, e) => `${n} itens · ${e} elegíveis`,
+    },
+    pomo_stats: {
+      'zh-TW': (c, m) => `本次已完成 ${c} 個番茄 · 累計專注 ${m} 分鐘`,
+      ko: (c, m) => `완료 ${c}개 · 누적 집중 ${m}분`,
+      ja: (c, m) => `完了 ${c} 回 · 合計 ${m} 分`,
+      en: (c, m) => `${c} completed · ${m} min focused`,
+      fr: (c, m) => `${c} terminé(s) · ${m} min`,
+      es: (c, m) => `${c} completado(s) · ${m} min`,
+      de: (c, m) => `${c} erledigt · ${m} Min.`,
+      pt: (c, m) => `${c} concluído(s) · ${m} min`,
+    },
+    ntp_synced: {
+      'zh-TW': (srv, ms, tm) => `網路時間 · ${srv} · 延遲 ${ms} ms · 校準於 ${tm}`,
+      ko: (srv, ms, tm) => `네트워크 시간 · ${srv} · 지연 ${ms} ms · 동기화 ${tm}`,
+      ja: (srv, ms, tm) => `ネット時刻 · ${srv} · 遅延 ${ms} ms · 同期 ${tm}`,
+      en: (srv, ms, tm) => `Network time · ${srv} · RTT ${ms} ms · Synced ${tm}`,
+      fr: (srv, ms, tm) => `Heure réseau · ${srv} · ${ms} ms · Synchro ${tm}`,
+      es: (srv, ms, tm) => `Hora de red · ${srv} · ${ms} ms · Sinc. ${tm}`,
+      de: (srv, ms, tm) => `Netzzeit · ${srv} · ${ms} ms · Abgleich ${tm}`,
+      pt: (srv, ms, tm) => `Hora de rede · ${srv} · ${ms} ms · Sinc. ${tm}`,
+    },
+    uptime_prefix: {
+      'zh-TW': '執行時間：', ko: '가동 시간: ', ja: '稼働時間: ', en: 'Uptime: ',
+      fr: 'Actif : ', es: 'Activo: ', de: 'Laufzeit: ', pt: 'Ativo: ',
+    },
+  };
+
+  function translateDynamic(src) {
+    if (current === 'zh-CN') return src;
+    let m = src.match(/^预计于\s+(今天|明天)\s+(\d{2}:\d{2}:\d{2})\s+关机（约\s+([^）]+)\s+后）$/);
+    if (m) {
+      const day = m[1] === '明天' ? DYN_TEMPLATES.tomorrow[current] : DYN_TEMPLATES.today[current];
+      return DYN_TEMPLATES.shutdown_eta[current](day, m[2], m[3]);
+    }
+    m = src.match(/^来源：Microsoft 官方文档 ↗ · 核对于\s+(.+)$/);
+    if (m) return DYN_TEMPLATES.sc_source[current](m[1]);
+    m = src.match(/^奖项进度\s+(\d+)\/(\d+)\s+名 · 名单\s+(\d+)\s+人 · 等待导入名单$/);
+    if (m) return DYN_TEMPLATES.lot_prog_wait[current](m[1], m[2], m[3]);
+    m = src.match(/^名单\s+(\d+)\s+人 · 可抽取\s+(\d+)\s+人$/);
+    if (m) return DYN_TEMPLATES.lot_summary[current](m[1], m[2]);
+    m = src.match(/^本次已完成\s+(\d+)\s+个番茄 · 累计专注\s+(\d+)\s+分钟$/);
+    if (m) return DYN_TEMPLATES.pomo_stats[current](m[1], m[2]);
+    m = src.match(/^网络时间 · (.+?) · 延迟 (\d+) ms.*校准于 (\d{2}:\d{2}:\d{2})$/);
+    if (m) return DYN_TEMPLATES.ntp_synced[current](m[1], m[2], m[3]);
+    m = src.match(/^运行时间：(.+)$/);
+    if (m) return DYN_TEMPLATES.uptime_prefix[current] + m[1].replace(/天/g, 'd').replace(/小时/g, 'h').replace(/分/g, 'm').replace(/秒/g, 's');
+    return null;
+  }
+
   function translateTextNode(node) {
     const parent = node.parentElement;
     if (!parent) return;
@@ -36,6 +127,11 @@
       const k = norm(txt);
       if (DICTS['en'] && Object.prototype.hasOwnProperty.call(DICTS['en'], k)) {
         node.__i18nSrc = k;
+        node.__i18nLead = (txt.match(/^\s*/) || [''])[0];
+        node.__i18nTrail = (txt.match(/\s*$/) || [''])[0];
+      } else if (translateDynamic(k) !== null || (current === 'zh-CN' && /^(预计于|来源：Microsoft|奖项进度|名单 |本次已完成|网络时间 ·|运行时间：)/.test(k))) {
+        node.__i18nSrc = k;
+        node.__i18nDyn = true;
         node.__i18nLead = (txt.match(/^\s*/) || [''])[0];
         node.__i18nTrail = (txt.match(/\s*$/) || [''])[0];
       } else {
@@ -54,7 +150,9 @@
         }
       }
     }
-    const nextVal = current === 'zh-CN' ? node.__i18nSrc : t(node.__i18nSrc);
+    const nextVal = current === 'zh-CN'
+      ? node.__i18nSrc
+      : (node.__i18nDyn ? (translateDynamic(node.__i18nSrc) || node.__i18nSrc) : t(node.__i18nSrc));
     const full = (node.__i18nLead || '') + nextVal + (node.__i18nTrail || '');
     if (node.nodeValue !== full) node.nodeValue = full;
   }
