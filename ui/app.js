@@ -329,7 +329,8 @@
         btn.type = 'button';
         btn.className = 'glass-pill-btn' + (name === state.currentTheme ? ' active' : '');
         btn.dataset.theme = name;
-        btn.textContent = (name === '玻璃磨砂' ? '✦ ' : '☾ ') + name;
+        const label = window.i18n ? window.i18n.t(name) : name;
+        btn.textContent = (name === '玻璃磨砂' ? '✦ ' : '☾ ') + label;
         btn.addEventListener('click', () => selectTheme(name));
         glassRow.appendChild(btn);
       });
@@ -344,8 +345,9 @@
         btn.type = 'button';
         btn.className = 'theme-swatch' + (name === state.currentTheme ? ' active' : '');
         btn.dataset.theme = name;
-        btn.title = name;
-        btn.setAttribute('aria-label', `切换配色：${name}`);
+        const label = window.i18n ? window.i18n.t(name) : name;
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
         btn.style.background = pal.swatch;
         btn.style.borderColor = pal.swatch_border;
         btn.addEventListener('click', () => selectTheme(name));
@@ -3075,6 +3077,7 @@
       if (state.themesMap[state.currentTheme]) {
         $('active-theme-name').textContent = window.i18n.t(state.themesMap[state.currentTheme].name);
       }
+      renderThemeSwatches();
       renderNavigation();
       const activeTool = state.boot.tools.find((t) => t.builder === state.activeTool);
       if (activeTool) {
