@@ -318,7 +318,7 @@
       if (idx === 1) {
         const title = document.createElement('div');
         title.className = 'theme-picker-title';
-        title.innerHTML = '<span>界面配色</span>';
+        title.innerHTML = `<span>${escapeHtml(window.i18n ? window.i18n.t('界面配色') : '界面配色')}</span>`;
         box.appendChild(title);
       }
       // Dedicated labeled Frosted Glass Edition buttons
