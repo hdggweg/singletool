@@ -3,7 +3,7 @@ from PyInstaller.utils.hooks import collect_all
 
 datas = [('assets', 'assets'), ('ui', 'ui')]
 binaries = []
-hiddenimports = ['clr', 'pythonnet', 'psutil', 'win32pdh', 'webview.platforms.edgechromium', 'webview.platforms.winforms']
+hiddenimports = ['clr', 'pythonnet', 'psutil', 'win32pdh', 'pystray', 'pystray._win32', 'webview.platforms.edgechromium', 'webview.platforms.winforms']
 
 for pkg in ('webview', 'pythonnet', 'clr_loader', 'tzdata', 'pypinyin', 'zxingcpp', 'qrcode'):
     tmp_ret = collect_all(pkg)

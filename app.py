@@ -77,6 +77,67 @@ class Workbench:
         self.hwnd = 0
         self.api = WorkbenchApi(on_theme_applied=self._on_theme_changed)
         self.window = None
+        self._tray = None
+        self._tray_exit = False
+
+    def _start_tray(self):
+        if self._tray is not None or sys.platform != 'win32':
+            return
+        try:
+            import pystray
+            from PIL import Image
+            icon_path = resource_path('assets', 'app-icon.png')
+            if not icon_path.exists():
+                icon_path = resource_path('assets', 'app-icon.ico')
+            img = Image.open(icon_path) if icon_path.exists() else Image.new('RGBA', (64, 64), (30, 32, 38, 255))
+
+            def on_show(_icon=None, _item=None):
+                if self.window is not None:
+                    try:
+                        self.window.show()
+                    except Exception:
+                        pass
+                if self.hwnd:
+                    try:
+                        ctypes.windll.user32.ShowWindow(ctypes.c_void_p(self.hwnd), 9)
+                        ctypes.windll.user32.SetForegroundWindow(ctypes.c_void_p(self.hwnd))
+                    except Exception:
+                        pass
+
+            def on_quit(_icon=None, _item=None):
+                self._tray_exit = True
+                self.api.force_close = True
+                if self._tray is not None:
+                    try:
+                        self._tray.stop()
+                    except Exception:
+                        pass
+                if self.api.speed_running and self.api.speed_stop_event is not None:
+                    self.api.speed_stop_event.set()
+                if self.api.lottery_roll.busy:
+                    self.api.lottery_roll.cancel()
+                if self.window is not None:
+                    try:
+                        self.window.destroy()
+                    except Exception:
+                        pass
+
+            menu = pystray.Menu(
+                pystray.MenuItem('显示 singletool', on_show, default=True),
+                pystray.MenuItem('退出 singletool', on_quit),
+            )
+            self._tray = pystray.Icon('singletool', img, 'singletool', menu)
+            threading.Thread(target=self._tray.run, daemon=True).start()
+        except Exception:
+            self._tray = None
+
+    def _stop_tray(self):
+        if self._tray is not None:
+            try:
+                self._tray.stop()
+            except Exception:
+                pass
+            self._tray = None
 
     def _on_theme_changed(self, pal):
         if self.hwnd:
@@ -87,6 +148,7 @@ class Workbench:
         self.api.attach_window(self.window, self.hwnd)
         cur = theme.current()
         _apply_win32_chrome(self.hwnd, is_dark=(cur.get('appearance') == 'dark'), apply_icon=True)
+        self._start_tray()
 
     def _notify_close_guard(self, payload):
         win = self.window
@@ -99,10 +161,19 @@ class Workbench:
             pass
 
     def _on_closing(self):
-        if self.api.force_close:
+        if self.api.force_close or self._tray_exit:
+            self._stop_tray()
             return True
+        if self._tray is not None and not self.api.has_blocking_tasks():
+            try:
+                if self.window is not None:
+                    self.window.hide()
+                return False
+            except Exception:
+                pass
         guard = self.api.close_guard_reason()
         if guard is None:
+            self._stop_tray()
             if self.api.speed_running and self.api.speed_stop_event is not None:
                 self.api.speed_stop_event.set()
             if self.api.lottery_roll.busy:
